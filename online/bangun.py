@@ -45,7 +45,7 @@ p=p.replace('/*FONT*/',base64.b64encode(rd('font.woff2','rb')).decode()).replace
 w=lambda f,t:open(os.path.join(P,f),'w').write(t)
 w('index.html',p.replace('/*UJI*/','').replace('/*TEST*/','').replace('/*GAMEB*/',''))
 U=os.path.join(A,'uji');os.makedirs(U,exist_ok=True)
-open(os.path.join(U,'uji.html'),'w').write(p.replace('/*UJI*/','<script>window.FBE=1</script>').replace('/*TEST*/','window.E=s=>eval(s);').replace('/*GAMEB*/',''))
+open(os.path.join(U,'uji.html'),'w').write(p.replace('/*UJI*/','<script>window.FBE=1</script>').replace('/*TEST*/','window.E=s=>eval(s);if(window.TANPATU=!/tutor/.test(location.hash))MINL.auto=1;').replace('/*GAMEB*/',''))
 shutil.copy(os.path.join(A,'firebase-config.js'),P)
 for f in['firebase.js','three.min.js']:shutil.copy(os.path.join(A,'pustaka',f),P)
 for d in['suara','gambar','ikan']:shutil.copytree(os.path.join(G,d),os.path.join(P,d),dirs_exist_ok=True)
