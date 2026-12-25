@@ -24,6 +24,14 @@ s=ganti(s,"'Paling panjang 15 karakter, kelihatan sama pemain lain'","'2 sampai 
 s=ganti(s,"""'<button data-ac="out" class="rd2">Keluar</button>');""","""'<button data-ac="out" class="rd2">Keluar</button>')+row('user','Hapus akun','Progres dan username dihapus selamanya','<button data-ac="hapus" class="rd2">Hapus</button>');""")
 s=ganti(s,"if(n.length<2){e.value=sv.nick;return toast('Username minimal 2 huruf')}sv.nick=e.value=n;save();pubL();pubS();toast('Username diganti jadi '+n)","e.disabled=true;awNama(n).then(x=>{e.disabled=false;if(x){e.value=sv.nick;return toast(x,3)}sv.nick=e.value=n;save();pubL();pubS();toast('Username diganti jadi '+n)})")
 src['setelan.js']=s
+c=src['chat.js']
+c=ganti(c,"const C=window.claude;","const C=window.claude||KRN;")
+src['chat.js']=open(os.path.join(A,'mabar.js')).read()+'\n'+c
+v=src['voice.js']
+v=ganti(v,"'Akses kamu belum bisa kirim suara. Minta akses Contributor ke pemilik game'","'Suara ditolak server, coba buka ulang gamenya'")
+v=ganti(v,"Mic belum diizinin. Kalau di aplikasi Claude, coba buka lewat browser","Mic belum diizinin. Nyalain izin mic buat situs ini di browser")
+src['voice.js']=v
+src['admin.js']=ganti(src['admin.js'],"Kalau nggak nyambung juga, buka gamenya dari claude.ai.","Kalau nggak nyambung juga, cek internet kamu.")
 g='\n'.join(src[f] for f in L)+'\n'+open(os.path.join(A,'awan.js')).read()
 g=g.replace('/*BUSANA*/',rd('busana.js')).replace('__DEBUR__',rd('debur.json')).replace('__AWAN__',json.dumps({k:'data:image/webp;base64,'+base64.b64encode(rd('langit/'+k+'.webp','rb')).decode() for k in['cerah','kabut','senja','malam','hujan','badai']})).replace('__KRISTAL__',rd('kristal.json')).replace('__SPRITE__',rd('sprite.json'))
 p=rd('page.html')
@@ -35,9 +43,7 @@ p=p.replace('</style>',"""#awd{position:absolute;inset:0;z-index:90;display:grid
 </style>""",1)
 p=p.replace('/*FONT*/',base64.b64encode(rd('font.woff2','rb')).decode()).replace('/*MODELS*/',rd('renang.js')+rd('models.js')).replace('/*B64*/',rd('models.b64')).replace('/*ATLAS*/','data:image/webp;base64,'+base64.b64encode(rd('atlas.webp','rb')).decode()).replace('/*GAME*/',g)
 w=lambda f,t:open(os.path.join(P,f),'w').write(t)
-# chat, voice, dan teman butuh server mabar (tahap 3): tombolnya disembunyiin dulu di versi rilis
-R=ganti(p,'</head>' if p.count('</head>')==1 else '<div id="awd"',('<style>#chb,#mic,#tk,.sr:has([data-sl=vv]),.sr:has([data-sl=mg]),.sr:has([data-tg=tk]),.sr:has([data-tg=nm]){display:none!important}</style>')+('</head>' if p.count('</head>')==1 else '<div id="awd"'))
-w('index.html',R.replace('/*UJI*/','').replace('/*TEST*/','').replace('/*GAMEB*/',''))
+w('index.html',p.replace('/*UJI*/','').replace('/*TEST*/','').replace('/*GAMEB*/',''))
 U=os.path.join(A,'uji');os.makedirs(U,exist_ok=True)
 open(os.path.join(U,'uji.html'),'w').write(p.replace('/*UJI*/','<script>window.FBE=1</script>').replace('/*TEST*/','window.E=s=>eval(s);').replace('/*GAMEB*/',''))
 shutil.copy(os.path.join(A,'firebase-config.js'),P)

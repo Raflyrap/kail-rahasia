@@ -1,0 +1,59 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    // id akun pemilik game. Cuma bisa diisi dari konsol Firebase
+    "pemilik": { ".read": "auth != null" },
+    "admin": {
+      ".read": "auth != null",
+      "$k": {
+        ".write": "auth != null && root.child('pemilik').val() === auth.uid && $k.matches(/^(owner|peran|global|server-[1-9])$/)",
+        ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 60000",
+        "j": {}, "t": { ".validate": "newData.isNumber()" }, "$x": { ".validate": false }
+      }
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".indexOn": "t",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 6000 && newData.child('t').val() === now",
+        "j": {}, "t": {}, "$x": { ".validate": false }
+      }
+    },
+    "prof": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 40000 && newData.child('t').val() === now",
+        "j": {}, "t": {}, "$x": { ".validate": false }
+      }
+    },
+    "ruang": {
+      "$r": {
+        ".read": "auth != null && $r.matches(/^(lobby|server-[1-9])$/)",
+        "$o": {
+          ".write": "auth != null && $r.matches(/^(lobby|server-[1-9])$/) && (data.exists() ? data.child('u').val() === auth.uid : newData.child('u').val() === auth.uid)",
+          ".validate": "newData.child('u').val() === auth.uid",
+          "u": {},
+          "v": {
+            "p": { "$f": { ".validate": "$f.length < 4 && (newData.isNumber() || newData.isBoolean() || newData.isString() && newData.val().length < 200)" } },
+            "$k": { ".validate": "$k.length < 4 && newData.isString() && newData.val().length < 2500" }
+          },
+          "$x": { ".validate": false }
+        }
+      }
+    },
+    "suara": {
+      "$r": {
+        "$o": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('ruang').child($r).child($o).child('u').val() === auth.uid || !newData.exists() && !root.child('ruang').child($r).child($o).exists())",
+          "d": { ".validate": "newData.isString() && newData.val().length < 2700" },
+          "p": { ".validate": "newData.isNumber()" }, "i": { ".validate": "newData.isNumber()" }, "s": { ".validate": "newData.isNumber()" },
+          "$x": { ".validate": false }
+        }
+      }
+    }
+  }
+}

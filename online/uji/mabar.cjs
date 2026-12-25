@@ -1,0 +1,36 @@
+// uji mabar dua pemain lewat server tiruan: node mabar.cjs <folder gambar> a|b
+const{chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path'),[,,T,W]=process.argv,A=path.join(__dirname,'..','..');(async()=>{
+const S=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u=='/'?path.join(__dirname,'uji.html'):path.join(A,'publik',path.normalize(u));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':u=='/'?'text/html':/js$/.test(u)?'text/javascript':'application/octet-stream'});r.end(d)})}).listen(0);
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']});let n=0,g=0;const ok=(t,v)=>{v===true?n++:g++;console.log(v===true?'ok   ':'GAGAL',t,v===true?'':JSON.stringify(v))},w=t=>new Promise(r=>setTimeout(r,t));
+const NS='http://127.0.0.1:9200/%s.json?ns=kail-rahasia-default-rtdb',srvr=(k,o={})=>fetch(NS.replace('%s',k),{...o,headers:{Authorization:'Bearer owner'}}).then(r=>r.json());
+const hp=async nama=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true}),p=await c.newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>{g++;console.log('GAGAL galat',nama,e.message.slice(0,200))});const h={p,c,rx:0};p.on('websocket',s=>/9200/.test(s.url())&&s.on('framereceived',f=>h.rx+=f.payload.length));
+ await p.addInitScript(()=>{const t=setInterval(()=>{try{window.E("low=2;resize();{const r=R.render.bind(R);let i=0;R.render=(a,b)=>{if(i++%15==0)r(a,b)}}0");clearInterval(t)}catch(e){}},50)});
+ h.E=s=>p.evaluate(s=>window.E(s),s);h.tunggu=s=>p.waitForFunction(s=>{try{return!!window.E(s)}catch(e){return false}},s,{timeout:20000}).catch(async()=>{throw new Error(nama+' macet: '+s+' '+await h.E("JSON.stringify({mode,on1,on2,dbOK,srvN,uid,pe:PE.size,siap:AWN.siap,g:CH.g.length})"))});
+ await p.goto('http://127.0.0.1:'+S.address().port+'/');await p.waitForFunction(()=>document.getElementById('load').hidden&&!document.getElementById('lgt').disabled);await p.tap('#lgt');await h.tunggu('MK==1&&!lgB');await p.fill('#nm',nama);await p.tap('#mk .big');await h.tunggu("mode=='play'");await h.E('MINL.perahu=MINL.pulau=1');h.siap=()=>h.tunggu('on1&&on2&&dbOK');return h};
+const t=Date.now()%1e5,[P,Q]=await Promise.all([hp('Andi '+W+t),hp('Sari '+W+t)]);await Promise.all([P.siap(),Q.siap()]);
+await P.tunggu("[...PE.values()].some(o=>/^Sari "+W+"/.test(o.n))");await Q.tunggu("[...PE.values()].some(o=>/^Andi "+W+"/.test(o.n))");ok('dua pemain saling kelihatan',true);
+const say=async(h,x)=>{await h.p.fill('#chi',x);await h.p.press('#chi','Enter')},pq="[...PE.values()].find(o=>/^Andi "+W+"/.test(o.n))";
+if(W=='a'){ok('tombol chat dan mic balik',await P.p.isVisible('#chb')&&await P.p.isVisible('#mic'));
+ await P.p.tap('#chb');await say(P,'halo semua');await Q.tunggu("CH.g.some(m=>m.x=='halo semua'&&!m.me)");ok('chat global nyampe',true);await w(1300);await P.E("cTab='s';drawChat();0");await say(P,'halo server');await Q.tunggu("CH.s.some(m=>m.x=='halo server')");ok('chat server nyampe',true);ok('balon di atas kepala',await Q.E(pq+".el.textContent.includes('halo server')"));await P.p.screenshot({path:T+'/mb_chat.png'});await P.p.tap('#chx');
+ await P.E("caught({f:FISH?FISH[0]:Object.values(byId)[0],w:1,u:0});0").catch(()=>P.E("caught({f:Object.values(byId)[0],w:1,u:0});0"));await Q.tunggu('CH.n.length>0');ok('notifikasi ikan nyampe',true);
+ await P.E("P.x+=1.5;P.f=1;0");const x=await P.E('P.x');await Q.tunggu("Math.abs("+pq+".v.x-("+x+"))<.2");ok('gerakan nyampe',true);await w(800);await Q.p.screenshot({path:T+'/mb_dua.png'});
+ // suara
+ await Q.E("audio();0");await P.p.tap('#mic');await P.tunggu('MIC.on');await Q.E("window.hr=0;{const f=VO.set.bind(VO);VO.set=(a,b)=>{window.hr++;return f(a,b)}}0");await Q.tunggu('window.hr>0');ok('suara mic kedengeran di yang dekat',true);
+ const d0=Q.rx;await w(4000);console.log('     kuota ngobrol+gerak 1 orang:',Math.round((Q.rx-d0)/4/1024*10)/10,'KB/detik');await P.E("P.x+=60;0");await Q.tunggu(pq+".v.x>40||vVol("+pq+".id)==0");await w(1500);const r1=Q.rx;await w(3000);const jauh=(Q.rx-r1)/3;ok('jauh: suaranya nggak ikut keunduh',jauh<1500||jauh);await P.p.tap('#mic');
+ // masuk belakangan: riwayat chat kebaca
+ const R=await hp('Rina '+W+t);await R.tunggu("CH.g.some(m=>m.x=='halo semua')");ok('pemain baru baca riwayat chat',true);await R.c.close();
+ // putus nyambung
+ await P.c.setOffline(true);await Q.tunggu("!"+pq).catch(()=>{});await P.c.setOffline(false);await P.tunggu('on2');await Q.tunggu("!!"+pq);ok('putus lalu nyambung lagi',true);await P.c.close();await Q.tunggu("!"+pq);ok('keluar: karakternya ilang',true)}
+if(W=='b'){// teman
+ const K=await P.E("[...PE.values()].find(o=>/^Sari b/.test(o.n)).K");await P.E("mintaTeman("+JSON.stringify(K)+");0");await Q.p.waitForSelector('#ask:not([hidden])');await w(600);await Q.p.tap('#ask [data-ak="1"]');await P.tunggu("sv.tm["+JSON.stringify(K)+"]");ok('pertemanan',true);
+ // gift
+ await P.E("{const f=Object.values(byId)[0];addFish({f,w:f.lo*1.2,v:5,u:0},1);GFS.K="+JSON.stringify(K)+";GFS.id=f.id;GFS.e=sv.bag[f.id].l[0];giftKirim()}0");await Q.p.waitForSelector('#ask:not([hidden])');await w(600);await Q.p.tap('#ask [data-ak="1"]');await Q.tunggu('bagN()==1');await P.tunggu('bagN()==0&&!sv.gp.f');ok('gift ikan',true);
+ await P.tunggu("PR.ok&&PR.d.size>=1");ok('profil kesimpan',true);
+ // admin
+ ok('orang biasa bukan owner',await P.E('AD.own')===false);ok('orang biasa ditolak nulis admin',await Q.E("cDb.doc('admin/global').set({}).then(()=>'tembus',e=>e.code)")=='not_permitted');
+ const uP=await P.E('uid');await srvr('pemilik',{method:'PUT',body:JSON.stringify(uP)});await P.p.reload();await P.p.waitForFunction(()=>document.getElementById('load').hidden&&!document.getElementById('go').disabled&&!document.getElementById('go').hidden);await P.p.tap('#go');await P.siap();await P.tunggu('AD.own');ok('pemilik dapat panel admin',true);await Q.tunggu("AD.id==uid?0:AD.id=="+JSON.stringify(uP));
+ await P.E("AF.t='l';AF.g=1;AF.x=10;AF.m=5;open('adm');0");await w(600);await P.p.screenshot({path:T+'/mb_admin.png'});await P.p.tap('[data-ag]');await Q.tunggu("admX('l')==10");ok('event hoki nyampe ke pemain lain',true);await P.E("adPut('global','l',null);0");await Q.tunggu("admX('l')==1");
+ await P.E("ADB.c.doc('admin/peran').set({m:{["+JSON.stringify(K)+"]:{r:'mod',t:'MODERATOR',n:'Sari'}}});0");await Q.tunggu("rolAku()&&rolAku().t=='MODERATOR'");ok('tag moderator',true);
+ // hapus akun ikut ngapus chat dan profil
+ await Q.p.tap('#chb');await say(Q,'pesan sari');const uQ=await Q.E('uid');await w(1200);ok('chat kesimpan di server',!!(await srvr('chat/'+uQ)));await Q.E("openChat(false);awHapus();0");for(let i=0;i<2;i++){await Q.p.tap('#awd .rd2');await w(200)}await Q.p.waitForFunction(()=>{try{return document.getElementById('load').hidden&&window.E("mode=='title'&&!sv.nick")}catch(e){return false}});ok('hapus akun: chat dan profil ikut ilang',await srvr('chat/'+uQ)===null&&await srvr('prof/'+uQ)===null)}
+console.log('mabar',W,n,'ok',g,'gagal');await b.close();S.close();process.exit(g?1:0)})().catch(e=>{console.log('GAGAL',e.message.slice(0,500));process.exit(1)});

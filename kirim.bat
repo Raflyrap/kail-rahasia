@@ -16,7 +16,7 @@ echo Browser bakal kebuka. Masuk pakai akun Google yang punya proyek kail-rahasi
 if errorlevel 1 goto gagal
 echo.
 echo Ngirim aturan keamanan dan game...
-"%~dp0firebase-tools.exe" deploy --only firestore:rules,hosting --project kail-rahasia
+"%~dp0firebase-tools.exe" deploy --only firestore:rules,database,hosting --project kail-rahasia
 if errorlevel 1 goto gagal
 echo.
 echo BERES. Buka di HP: https://kail-rahasia.firebaseapp.com

@@ -36,6 +36,12 @@ jobs:
           printf '%s' "$KUNCI" > "$RUNNER_TEMP/kunci.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/kunci.json"
           npx --yes firebase-tools@14.27.0 deploy --only firestore:rules,hosting --project kail-rahasia --non-interactive
+      # dipisah: kalau Realtime Database belum dibikin di konsol, game-nya tetap naik
+      - name: Kirim aturan mabar
+        if: env.KUNCI != ''
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/kunci.json"
+          npx --yes firebase-tools@14.27.0 deploy --only database --project kail-rahasia --non-interactive || echo "::warning::Aturan mabar belum kekirim. Bikin Realtime Database dulu di konsol Firebase, terus jalanin ulang."
       - name: Hapus kunci
         if: always()
         run: rm -f "$RUNNER_TEMP/kunci.json"
