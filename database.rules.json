@@ -12,6 +12,15 @@
         "j": {}, "t": { ".validate": "newData.isNumber()" }, "$x": { ".validate": false }
       }
     },
+    // broadcast: kunci = "akun~pemain". Cuma pemilik, atau yang di daftar peran tercatat "admin"
+    "siar": {
+      ".read": "auth != null",
+      "$k": {
+        ".write": "auth != null && $k.matches(/^[A-Za-z0-9]+~[a-z0-9]{6,16}$/) && $k.beginsWith(auth.uid + '~') && (root.child('pemilik').val() === auth.uid || root.child('admin/peran/j').exists() && root.child('admin/peran/j').val().contains('\"' + $k.replace('~', '/') + '\":{\"r\":\"admin\"'))",
+        ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 1500 && newData.child('t').val() === now",
+        "j": {}, "t": {}, "$x": { ".validate": false }
+      }
+    },
     "chat": {
       ".read": "auth != null",
       ".indexOn": "t",
