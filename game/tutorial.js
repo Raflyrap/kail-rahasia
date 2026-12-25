@@ -3,11 +3,11 @@
 // Petunjuknya dihitung dari keadaan game sekarang, bukan dari urutan klik, jadi kalau game ketutup di tengah jalan tetap nyambung
 const TUM=500,TU={el:null,k:'',ok:null,t0:0,bebas:0,nx:null,r:''};
 const tuJalan=()=>mode=='play'&&sv.tu>0&&sv.tu<99,tuTahan=()=>tuJalan()&&(sv.tu==3||sv.tu==4);
-function tuMulai(){if(sv.tu)return;const baru=!window.TANPATU&&!sv.n&&!sv.xp&&!sv.c&&sv.rods.length<2&&sv.hooks.length<2&&!Object.keys(sv.bait).length;sv.tu=baru?1:99;if(baru)sv.c=TUM;save();ui()}
-const tuBeli=()=>!sv.rods.includes(1)?['rod','[data-sk="rod"][data-i="1"]','pancingan '+RODS[1].n]:!sv.hooks.includes(1)?['hook','[data-sk="hook"][data-i="1"]',HOOKS[1].n.toLowerCase()]:!(sv.bait[BAITS[0].id]>0)?['bait','[data-ub="0"]','umpan '+BAITS[0].n]:null;
+function tuMulai(){if((sv.tu==1||sv.tu==2)&&sv.c==TUM&&!sv.n&&sv.rods.length<2&&sv.hooks.length<2){sv.rods=[];sv.hooks=[]}if(sv.tu)return;const baru=!window.TANPATU&&!sv.n&&!sv.xp&&!sv.c&&sv.rods.length<2&&sv.hooks.length<2&&!Object.keys(sv.bait).length;sv.tu=baru?1:99;if(baru){sv.c=TUM;sv.rods=[];sv.hooks=[]}save();ui()}
+const tuBeli=()=>!sv.rods.length?['rod','[data-sk="rod"][data-i="0"]','pancingan pertama kamu: '+RODS[0].n]:!sv.hooks.length?['hook','[data-sk="hook"][data-i="0"]',HOOKS[0].n]:!(sv.bait[BAITS[0].id]>0)?['bait','[data-ub="0"]','umpan '+BAITS[0].n]:null;
 // balikin [elemen yang boleh dipencet, tulisan, langkah, tombol lanjut, tap di mana aja]
 function tuArah(){const n=s=>{const e=$(s);return e&&!e.disabled&&e.getClientRects().length?e:null};
- if(sv.tu==1)return[null,'Halo '+(sv.nick||'Pemancing')+'! Ini modal awal kamu: '+rp(TUM)+' koin. Kita belanja alat pancing dulu, terus langsung nyoba mancing.',0,'Ayo mulai'];
+ if(sv.tu==1)return[null,'Halo '+(sv.nick||'Pemancing')+'! Ini modal awal kamu: '+rp(TUM)+' koin. Kamu belum punya pancingan, jadi kita beli dulu, terus langsung nyoba mancing.',0,'Ayo mulai'];
  if(sv.tu==2){const q=tuBeli();if(!q){sv.tu=3;save();return tuArah()}
   if(!tab)return[n('#menub'),'Pencet tombol menu.',1];if(tab=='menu')return[n('[data-t="luck"]'),'Buka Shop.',1];
   if(!['luck','mut','bait','hook','rod','boat','wx','vip'].includes(tab)){open('');return[null,'',1]}
