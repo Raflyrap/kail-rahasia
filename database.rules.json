@@ -42,8 +42,9 @@
       "$r": {
         ".read": "auth != null && $r.matches(/^(lobby|server-[1-9])$/)",
         "$o": {
-          ".write": "auth != null && $r.matches(/^(lobby|server-[1-9])$/) && (data.exists() ? data.child('u').val() === auth.uid : newData.child('u').val() === auth.uid)",
+          ".write": "auth != null && $r.matches(/^(lobby|server-[1-9])$/) && ((data.exists() ? data.child('u').val() === auth.uid : newData.child('u').val() === auth.uid) || data.exists() && !newData.exists() && (!data.child('t').exists() || data.child('t').val() < now - 150000))",
           ".validate": "newData.child('u').val() === auth.uid",
+          "t": { ".validate": "newData.val() === now" },
           "u": {},
           "v": {
             "p": { "$f": { ".validate": "$f.length < 4 && (newData.isNumber() || newData.isBoolean() || newData.isString() && newData.val().length < 200)" } },
