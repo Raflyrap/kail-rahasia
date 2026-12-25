@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rakit versi Play Store dari folder ../game, hasilnya di ../publik."""
-import base64,json,os,re,shutil,sys
+import base64,hashlib,json,os,re,shutil,sys
 A=os.path.dirname(os.path.abspath(__file__));G=os.path.join(A,'..','game');P=os.path.join(A,'..','publik');os.makedirs(P,exist_ok=True)
 rd=lambda f,m='r':open(os.path.join(G,f),m).read()
 def ganti(s,a,b,n=1):
@@ -32,7 +32,7 @@ v=ganti(v,"'Akses kamu belum bisa kirim suara. Minta akses Contributor ke pemili
 v=ganti(v,"Mic belum diizinin. Kalau di aplikasi Claude, coba buka lewat browser","Mic belum diizinin. Nyalain izin mic buat situs ini di browser")
 src['voice.js']=v
 src['admin.js']=ganti(src['admin.js'],"Kalau nggak nyambung juga, buka gamenya dari claude.ai.","Kalau nggak nyambung juga, cek internet kamu.")
-g='\n'.join(src[f] for f in L)+'\n'+open(os.path.join(A,'awan.js')).read()
+g='\n'.join(src[f] for f in L)+'\n'+open(os.path.join(A,'awan.js')).read()+'\n'+open(os.path.join(A,'baru.js')).read()
 g=g.replace('/*BUSANA*/',rd('busana.js')).replace('__DEBUR__',rd('debur.json')).replace('__AWAN__',json.dumps({k:'data:image/webp;base64,'+base64.b64encode(rd('langit/'+k+'.webp','rb')).decode() for k in['cerah','kabut','senja','malam','hujan','badai']})).replace('__KRISTAL__',rd('kristal.json')).replace('__SPRITE__',rd('sprite.json'))
 p=rd('page.html')
 p=ganti(p,'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="three.min.js"></script><script src="firebase.js"></script><script src="firebase-config.js"></script>/*UJI*/')
@@ -43,6 +43,8 @@ p=p.replace('</style>',"""#awd{position:absolute;inset:0;z-index:90;display:grid
 </style>""",1)
 p=p.replace('/*FONT*/',base64.b64encode(rd('font.woff2','rb')).decode()).replace('/*MODELS*/',rd('renang.js')+rd('models.js')).replace('/*B64*/',rd('models.b64')).replace('/*ATLAS*/','data:image/webp;base64,'+base64.b64encode(rd('atlas.webp','rb')).decode()).replace('/*GAME*/',g)
 w=lambda f,t:open(os.path.join(P,f),'w').write(t)
+# nomor versi = sidik isi halaman, dipakai baru.js buat tahu ada pembaruan
+V=hashlib.sha1(p.encode()).hexdigest()[:12];p=ganti(p,'/*UJI*/','/*UJI*/<script>window.VERSI="'+V+'"</script>');w('versi.json',json.dumps({'v':V}))
 w('index.html',p.replace('/*UJI*/','').replace('/*TEST*/','').replace('/*GAMEB*/',''))
 U=os.path.join(A,'uji');os.makedirs(U,exist_ok=True)
 open(os.path.join(U,'uji.html'),'w').write(p.replace('/*UJI*/','<script>window.FBE=1</script>').replace('/*TEST*/','window.E=s=>eval(s);if(window.TANPATU=!/tutor/.test(location.hash))MINL.auto=1;').replace('/*GAMEB*/',''))
