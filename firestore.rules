@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function saya(uid) { return request.auth != null && request.auth.uid == uid; }
+    function jalur(kol, id) { return /databases/$(db)/documents/$(kol)/$(id); }
+    // username: huruf, angka, spasi, titik, garis. Kunci = huruf kecil tanpa tanda baca
+    function kunci(n) { return n.lower().replace('[^a-z0-9]', ''); }
+    function namaSah(n) {
+      return n is string && n.size() >= 2 && n.size() <= 15 && n.matches('^[A-Za-z0-9][A-Za-z0-9 ._-]*$')
+        && kunci(n).size() >= 2 && !kunci(n).matches('^(admin|owner|moderator|kailrahasia|sistem|system|google).*');
+    }
+
+    // progres: cuma pemiliknya, nomor versi harus naik satu-satu biar dua HP nggak saling nimpa
+    match /simpan/{uid} {
+      allow read, delete: if saya(uid);
+      allow create: if saya(uid) && isi() && request.resource.data.r == 1;
+      allow update: if saya(uid) && isi() && request.resource.data.r == resource.data.r + 1;
+      function isi() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['d', 'r', 'w', 't']) && d.keys().hasAll(['d', 'r', 'w', 't'])
+          && d.d is string && d.d.size() < 900000 && d.r is int && d.w is string && d.w.size() <= 16 && d.t == request.time;
+      }
+    }
+
+    // profil dan nama selalu berubah barengan, jadi satu nama cuma punya satu pemilik
+    match /profil/{uid} {
+      allow read: if saya(uid);
+      allow create, update: if saya(uid) && request.resource.data.keys().hasOnly(['n', 'k', 't']) && namaSah(request.resource.data.n)
+        && request.resource.data.k == kunci(request.resource.data.n) && request.resource.data.t == request.time
+        && getAfter(jalur('nama', request.resource.data.k)).data.u == uid
+        && (resource == null || resource.data.k == request.resource.data.k || !existsAfter(jalur('nama', resource.data.k)));
+      allow delete: if saya(uid) && !existsAfter(jalur('nama', resource.data.k));
+    }
+    match /nama/{k} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['u']) && request.resource.data.u == request.auth.uid
+        && getAfter(jalur('profil', request.auth.uid)).data.k == k;
+      allow delete: if request.auth != null && resource.data.u == request.auth.uid
+        && (!existsAfter(jalur('profil', request.auth.uid)) || getAfter(jalur('profil', request.auth.uid)).data.k != k);
+    }
+  }
+}

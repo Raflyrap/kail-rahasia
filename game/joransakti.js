@@ -1,0 +1,76 @@
+// ===== Joran Rahasia, Kail Inti Bintang, Mutiara Hitam: debu kristal, benang nyala, pelampung kristal, gaya lempar muter =====
+const SKI=RODS.length-1,sakti=()=>sv.rod==SKI,KKR=HOOKS.length-1,KMH=BAITS.length-1;
+// k: pusaran; semua gerak dihitung di shader jadi halus di FPS berapa pun. uK = tampil, uP = tenaga (0 santai, 1 ngumpul), uV = angin dari gerak badan
+const KRH={value:600};
+const krV=`attribute vec4 aS;uniform float uT,uF,uK,uP,uH,uR,uZ,uN;uniform vec3 uV;varying float vA,vB,vJ;varying vec2 vR;
+void main(){float u=fract(aS.x+uF*(.10+.10*aS.y)),j=step(.86,aS.z),a=aS.w*6.2832+u*(5.+3.*aS.y)*(1.+.5*uP)+uT*.35;
+float r=uR*(.42+.85*aS.y+.12*sin(uT*1.3+aS.w*40.))*(1.-.38*uP)*mix(1.,.72+.45*sin(u*3.1416),.8);
+vec3 p=vec3(cos(a)*r,(u*1.12-.06)*uH+.1*sin(uT*1.7+aS.z*30.),sin(a)*r)-uV*u*(.25+.4*aS.y);
+float n=fract(aS.x*7.31+aS.w*3.7);vA=smoothstep(0.,.16,u)*(1.-smoothstep(.72,1.,u))*step(n,uN)*uK;
+float kd=.55+.45*sin(uT*(2.2+4.*aS.y)+aS.z*50.);vA*=mix(kd,.8+.2*kd,j);vB=aS.y;vJ=j;float q=uT*(.5+aS.y)+aS.w*9.;vR=vec2(cos(q),sin(q));
+vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(64.,uZ*(mix(.11,.24,j)+.07*aS.y)*(1.+.25*uP)*uH0/-m.z);}`,
+krF=`uniform vec3 uA,uB;varying float vA,vB,vJ;varying vec2 vR;void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p),g=exp(-d*d*5.5)*.55,h;vec3 c=mix(uA,uB,vB);
+if(vJ>.5){vec2 q=vec2(p.x*vR.x-p.y*vR.y,p.x*vR.y+p.y*vR.x);float s=abs(q.x)*2.1+abs(q.y)*1.12;h=1.-smoothstep(.84,.94,s);float f=q.x>0.?(q.y>0.?1.:.62):(q.y>0.?.8:.42);c=mix(c,mix(uA*.9,vec3(1.),f*.75),h);g=max(g*.8,h*.95);}
+else{h=max(0.,1.-abs(p.x)*9.)*max(0.,1.-abs(p.y)*1.05)+max(0.,1.-abs(p.y)*9.)*max(0.,1.-abs(p.x)*1.05);float o=exp(-d*d*26.);c=mix(c,vec3(1.),min(1.,h*.7+o));g=max(g,min(1.,h*.75+o));}
+float a=g*vA*(1.-smoothstep(.86,1.,d));if(a<.004)discard;gl_FragColor=vec4(c*a,a*.72);}`;
+const krMat=(a,b,o)=>new T3.ShaderMaterial({transparent:true,depthWrite:false,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,uniforms:{uT:FXU.t,uF:{value:0},uK:{value:0},uP:{value:0},uH:{value:o.h},uR:{value:o.r},uZ:{value:o.z||1},uN:{value:1},uH0:KRH,uV:{value:V3()},uA:{value:new T3.Color(a)},uB:{value:new T3.Color(b)}},vertexShader:'uniform float uH0;'+krV,fragmentShader:krF});
+const krGeo={};function krG(n){if(krGeo[n])return krGeo[n];const g=new T3.BufferGeometry(),a=new Float32Array(n*4);let s=7+n;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let i=0;i<n*4;i++)a[i]=r();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('aS',new T3.BufferAttribute(a,4));return krGeo[n]=g}
+function krBuat(n,a,b,o){const m=new T3.Points(krG(n),krMat(a,b,o));m.frustumCulled=false;m.visible=false;m.renderOrder=3;return m}
+// tampil/hilangnya selalu pelan, nggak pernah kedip
+function krJalan(m,on,dt,p=0){const u=m.material.uniforms;u.uK.value=mix(u.uK.value,+on,1-Math.exp(-dt*(on?3.2:6)));u.uP.value=mix(u.uP.value,p,1-Math.exp(-dt*4));u.uF.value+=max(0,dt)*(1+.5*u.uP.value);u.uN.value=(low>1?.35:low?.6:1)*(st.fx?1:.5);m.visible=u.uK.value>.01}
+// selubung cahaya sepanjang joran dan benang: satu pita utuh yang selalu ngadep kamera, jadi nggak ada sambungan. Denyutnya jalan ke arah kail
+const slV=`attribute vec3 aT;attribute vec2 aU;uniform float uW,uE;varying float vK,vS;void main(){vK=aU.x;vS=aU.y;vec4 m=viewMatrix*vec4(position,1.);vec3 t=(viewMatrix*vec4(aT,0.)).xyz,n=cross(t,m.xyz);n/=max(length(n),1e-4);m.xyz+=n*aU.y*(mix(uW,uE,aU.x)+.0035*-m.z);gl_Position=projectionMatrix*m;}`,
+slF=`uniform sampler2D uN;uniform float uF,uK,uG,uC;varying float vK,vS;void main(){float n=texture2D(uN,vec2(vK*uC*1.3-uF*.5,vS*.10+.2)).r,m=texture2D(uN,vec2(vK*uC*2.7-uF*.85,vS*.22+.6)).g;float d=abs(vS+(n-.5)*.7)/(.55+.75*m),w=fract(vK*uC-uF*.55),b=smoothstep(0.,.8,w)*(1.-smoothstep(.8,1.,w));b*=b;float g=exp(-d*d*4.2),h=exp(-vS*vS*150.);
+float a=min(1.,g*(.62+.5*b+.2*uG)+h)*uK*smoothstep(0.,.03,vK)*(1.-smoothstep(.8,1.,abs(vS)));vec3 c=mix(mix(vec3(.02,.18,.98),vec3(.12,.60,1.),smoothstep(.1,.7,g)),vec3(.90,.99,1.),clamp(h*.95+g*b*.6,0.,1.));gl_FragColor=vec4(c*a*1.1,a*.78);}`;
+function slBuat(n,w,e,c){const g=new T3.BufferGeometry(),A=(k,z)=>g.setAttribute(k,new T3.BufferAttribute(new Float32Array(n*2*z),z)),I=[];A('position',3);A('aT',3);A('aU',2);for(let i=0;i<n;i++){g.attributes.aU.setXY(i*2,i/(n-1),-1);g.attributes.aU.setXY(i*2+1,i/(n-1),1);if(i<n-1)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}g.setIndex(I);
+const m=new T3.Mesh(g,new T3.ShaderMaterial({transparent:true,depthWrite:false,side:T3.DoubleSide,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,uniforms:{uT:FXU.t,uF:{value:0},uN:{value:null},uK:{value:0},uG:{value:0},uW:{value:w},uE:{value:e},uC:{value:c}},vertexShader:slV,fragmentShader:slF}));m.frustumCulled=false;m.visible=false;m.renderOrder=2;m.n=n;m.q=[...Array(n)].map(()=>V3());return m}
+function slIsi(m){const P0=m.geometry.attributes.position,T0=m.geometry.attributes.aT,q=m.q;for(let i=0;i<m.n;i++){const a=q[max(0,i-1)],b=q[min(m.n-1,i+1)],x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,l=1/(Math.sqrt(x*x+y*y+z*z)||1);for(let k=0;k<2;k++){P0.setXYZ(i*2+k,q[i].x,q[i].y,q[i].z);T0.setXYZ(i*2+k,x*l,y*l,z*l)}}P0.needsUpdate=T0.needsUpdate=true}
+// titik benang diambil dari ruas yang barusan digambar drawLine
+function slBenang(m,L){const e=L.instanceMatrix.array;for(let i=0;i<LN;i++){const o=i*16;if(!i)m.q[0].set(e[12]-e[4]*.5,e[13]-e[5]*.5,e[14]-e[6]*.5);m.q[i+1].set(e[o+12]+e[o+4]*.5,e[o+13]+e[o+5]*.5,e[o+14]+e[o+6]*.5)}slIsi(m)}
+// pelampung kristal + lingkaran cahaya di air
+const kbG=merge([[N(.17,.36,6),'#8fdcff',0,.17,0],[N(.17,.26,6),'#2f8dff',0,-.13,0,PI],[TO(.2,.022),'#eafaff',0,0,0,PI/2],[N(.06,.16,6),'#eafaff',.15,.13,0,0,0,-.5],[N(.06,.16,6),'#bfeaff',-.13,.11,.08,.3,0,.5],[Y(.018,.018,.16,6),'#eafaff',0,.4,0],[O(.045,1),'#ffffff',0,.49,0]]);
+const kcG=new T3.PlaneGeometry(1,1).rotateX(-PI/2),kcM=()=>new T3.ShaderMaterial({transparent:true,depthWrite:false,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,uniforms:{uT:FXU.t,uK:{value:0},uA:{value:new T3.Color('#3fa6ff')}},vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform float uT,uK;uniform vec3 uA;varying vec2 vU;void main(){float d=length(vU),g=0.;for(int i=0;i<3;i++){float k=fract(uT*.22+float(i)/3.),w=.035+.05*k;g+=exp(-pow((d-k)/w,2.))*(1.-k)*smoothstep(0.,.15,k);}float q=atan(vU.y,vU.x);g+=exp(-d*d*16.)*(.55+.12*sin(uT*2.4))+exp(-pow((d-.42)/.012,2.))*.5*(.5+.5*sin(q*6.+uT*1.5));g*=(1.-smoothstep(.8,1.,d))*uK;gl_FragColor=vec4(mix(uA,vec3(.85,.97,1.),min(1.,g*.55))*g,g*.45);}'});
+const kcBuat=()=>{const m=new T3.Mesh(kcG,kcM());m.scale.set(3.4,1,3.4);m.visible=false;m.renderOrder=2;return m};
+const SK={bd:krBuat(210,'#1668ff','#6fd4ff',{h:3.4,r:.86,z:1.12}),jr:krBuat(46,'#3f9dff','#d6f6ff',{h:4.1,r:.24,z:.8}),pl:krBuat(40,'#2f8dff','#c4f2ff',{h:1.25,r:.42,z:.8}),kl:krBuat(34,'#38ffd2','#fff3b0',{h:.75,r:.3,z:.72}),um:krBuat(30,'#7b3dff','#ff9af2',{h:.6,r:.25,z:.72}),ln:slBuat(LN+1,.17,.17,2),js:slBuat(9,.36,.22,1.5),ca:kcBuat(),hl:glowS('#7fd0ff',1),v:V3(),x:0,z:0,gy:1,p:0,led:0};
+sc.add(SK.bd,SK.pl,SK.kl,SK.um,SK.ln,SK.js,SK.ca,SK.hl);SK.hl.visible=false;rod.add(SK.jr);SK.jr.position.y=.25;
+const bobA=bob.geometry;let skB=null;
+// ledakan kristal kecil: buat waktu dilempar, nyemplung, dan dapat ikan
+function krPecah(x,y,z,n=16,sp=4){for(const c of['#2f8dff','#7fd0ff','#e6faff'])puff(x,y,z,c,Math.ceil(n/3),sp,.55,1.1,3.2)}
+// ===== gaya: joran diputar di atas kepala sambil badan muter dan melayang dikit, baru dihantam ke depan =====
+const GYL=.95,gyE=k=>k*k*k*(k*(k*6-15)+10);
+// k 0..1 -> [putaran badan, putaran joran, tinggi lompatan, seberapa di atas kepala]
+const gyJ=(k,n=3)=>k<=0||k>=1?[0,0,0,0]:[2*PI*gyE(k),n*PI*gyE(min(1,k/.88)),.42*S(PI*gyE(k)),gyE(cl(k/.3))*(1-gyE(cl((k-.7)/.3)))];
+const _g1=V3(),_g2=V3(),_g3=V3(-1,.2,-.3),_gq=new T3.Quaternion(),_ge=new T3.Euler(0,0,0,'YXZ');
+// tangan kanan diangkat ke atas kepala; dipanggil sebelum joran dipasang ke tangan
+function gyTangan(rig,f,w){if(w<=.001)return;rig.head.getWorldPosition(_g1);_g1.y+=.62;_g1.x-=K(f)*.12;_g1.z+=S(f)*.12;_g2.copy(_g3).applyAxisAngle(UP,f);reach(rig,'R',_g1,_g2,w)}
+const gyJoran=(q,f,a,w)=>w<=.001?q:q.slerp(_gq.setFromEuler(_ge.set(PI/2-.12,f+a,0)),w);
+// hasil putaran buat frame ini, dipakai animHero
+function gyaKu(dt){const s=FS.s;if(s=='cast'&&sakti()&&SK.gy<1){SK.gy=calm?1:min(1,SK.gy+dt/GYL);if(SK.gy<1)FS.t=0;else FS.t=.2;return gyJ(SK.gy)}if(SK.fl<1&&(s=='stow'||s=='idle'||s=='back')){SK.fl=min(1,SK.fl+dt/.62);const j=gyJ(SK.fl,2);return[0,-j[1],0,j[3]*.95]}SK.fl=1;return null}
+// badan waktu muter: jongkok ancang-ancang, melompat dengan satu lutut naik, mendarat mengeper
+const bmp=(k,a,b,c)=>k<=a||k>=c?0:k<b?gyE((k-a)/(b-a)):1-gyE((k-b)/(c-b));
+function jongkok(rig,a,l=a,r=a){const d=hyp(rig.shR.position.y,rig.shR.position.z)+hyp(rig.ftR.position.y,rig.ftR.position.z);rig.b[0].position.y-=d*(1-K(a));for(const[s,q]of[['L',l],['R',r]]){rig.add('th'+s,-q);rig.add('sh'+s,q*2);rig.add('ft'+s,-q)}}
+function gyBadan(rig,k){const j=bmp(k,0,.17,.4)+.8*bmp(k,.66,.9,1.12),u=bmp(k,.2,.5,.82);jongkok(rig,.5*j,.5*j+.35*u,.5*j+.95*u);rig.add('spine',.20*j-.12*u,.42*bmp(k,.02,.2,.5)-.38*bmp(k,.5,.76,1),-.10*u);rig.add('chest',.06*j,.22*bmp(k,.1,.3,.6)-.2*bmp(k,.55,.8,1),0);rig.add('head',-.14*j-.10*u,-.3*bmp(k,.02,.2,.5)+.3*bmp(k,.5,.76,1),0)}
+// tangan kiri direntangin buat keseimbangan, telat dikit dari badan
+function gyKiri(rig,f,k){const w=bmp(k,.04,.36,.98);if(w<.01)return;const a=f-.5*S(2*PI*k);rig.uaL.getWorldPosition(_g1);_g1.x+=K(a)*.62-S(a)*.12;_g1.z+=-S(a)*.62-K(a)*.12;_g1.y+=-.12+.18*S(PI*k);_g2.set(0,-1,0);reach(rig,'L',_g1,_g2,w)}
+function saktiMulai(){SK.gy=sakti()&&!calm?0:1;SK.fl=1;if(sakti())snd('sakti')}
+// gaya nunggu dan narik: berdiri santai satu tangan, waktu narik joran diayun lebar kiri-kanan kayak pedang
+const SKG={x:[0,0,0],v:[0,0,0]};function saktiPose(dt,s,ul,tk,t){const on=sakti()&&!P.sail?1:0,w=SK.w=pegas(SKG,0,on&&s=='wait'?1:0,6,dt),r=SK.rl=pegas(SKG,1,sakti()&&s=='reel'?1:0,7,dt);SK.sw=pegas(SKG,2,r*(S((FS.tw||0)*.9)*.55+(FS.us||1)*ul*.35),6,dt);
+ if(w>.01){HR.add('spine',-.05*w,-.16*w,.03*w);HR.add('chest',-.05*w);HR.add('head',.04*w,.14*w+S(t*.6)*.05*w,0)}
+ if(r>.01){HR.add('spine',-.10*r*tk,SK.sw*.55,-SK.sw*.12);HR.add('head',0,-SK.sw*.4,0)}}
+// tangan kiri waktu nunggu: telapaknya kebuka di samping, debu kristal ngumpul di situ
+function saktiKiri(){const w=cl(SK.w||0);if(w<.01)return;const f=P.rf;HR.uaL.getWorldPosition(_g1);_g1.x+=K(f)*.42+S(f)*.42;_g1.z+=-S(f)*.42+K(f)*.42;_g1.y+=-.42+S(T*1.6)*.05;_g2.set(K(f),-1,-S(f));reach(HR,'L',_g1,_g2,w)}
+function saktiStep(dt,t){KRH.value=R.domElement.height/(2*Math.tan(cam.fov*PI/360))*(cineOn?.6:1);const on=sakti(),s=FS.s,hid=cineOn||s=='cine',vx=(hero.position.x-SK.x)/(dt||1),vz=(hero.position.z-SK.z)/(dt||1);SK.x=hero.position.x;SK.z=hero.position.z;const c=K(hero.rotation.y),n=S(hero.rotation.y);if(hyp(vx,vz)<30)SK.v.lerp(_g1.set(vx*.22,0,vz*.22),1-Math.exp(-dt*5));
+ const tn=s=='cast'?SK.gy<1?1:.4:s=='bite'?.8:s=='reel'?.62+(1-(FS.ul||0))*.2:0;SK.bd.material.uniforms.uV.value.copy(SK.v);SK.bd.position.copy(hero.position);krJalan(SK.bd,hid?0:on?1:secH*secH,dt,tn);krJalan(SK.jr,on&&!hid,dt,tn);auraStep(dt,t,on,hid,tn);
+ const J=SK.js.material.uniforms;J.uK.value=mix(J.uK.value,on&&!hid?.8:0,1-Math.exp(-dt*5));J.uG.value=mix(J.uG.value,tn,1-Math.exp(-dt*4));SK.js.visible=J.uK.value>.01;if(SK.js.visible){RS.forEach((g,i)=>g.getWorldPosition(SK.js.q[i]));tip.getWorldPosition(SK.js.q[8]);slIsi(SK.js)}
+ const L=SK.ln.material.uniforms;SK.ln.visible=on&&lineM.visible;L.uK.value=mix(L.uK.value,SK.ln.visible?1:0,1-Math.exp(-dt*7));L.uG.value=J.uG.value;alir(J,dt,J.uG.value);alir(L,dt,J.uG.value);if(SK.ln.visible)slBenang(SK.ln,lineM);
+ if(skB!==on){skB=on;bob.geometry=on?kbG:bobA}if(on){bob.rotation.y=t*.9;bob.rotation.z=S(t*1.7)*.12}else bob.rotation.set(0,0,0);
+ const air=bob.visible&&(s=='wait'||s=='bite');SK.pl.position.copy(bob.position);SK.pl.position.y-=.45;krJalan(SK.pl,on&&bob.visible,dt,s=='bite'?1:0);const ka=SK.ca.material.uniforms.uK;ka.value=mix(ka.value,on&&air?1:0,1-Math.exp(-dt*(air?3:7)));SK.ca.visible=ka.value>.01;if(air)SK.ca.position.set(target.x,.1+ombY(target.x,target.z),target.z);
+ SK.hl.visible=on&&bob.visible;if(SK.hl.visible){const k=1.15+S(t*2.6)*.12;SK.hl.position.copy(bob.position);SK.hl.scale.set(k,k,1);SK.hl.material.opacity=.42+S(t*2.6)*.08}
+ // kail Secret dan umpan Secret: kelihatan di kailnya, waktu nyemplung kilaunya naik ke permukaan
+ const kl=sv.hook==KKR&&bob.visible,um=bob.visible&&(s=='idle'||s=='cast'?baitM.visible&&baitOf()==BAITS[KMH]||FS.bu==BAITS[KMH]&&s=='cast':FS.bu==BAITS[KMH]);
+ if(bob.visible){const y=s=='idle'||s=='cast'?bob.position.y-.95:bob.position.y-.12;SK.kl.position.set(bob.position.x,y,bob.position.z);SK.um.position.set(bob.position.x,y+.32,bob.position.z)}krJalan(SK.kl,kl,dt,s=='bite'?1:0);krJalan(SK.um,um,dt,s=='bite'?1:0)}
+// ===== pemain lain yang pakai Joran Rahasia =====
+function saktiTeman(o,dt){const v=o.v,p=o.pc,on=v.r==SKI,kk=on?1:secK(v.l);if(!kk)return;const q=o.sk||(o.sk={bd:krBuat(120,'#1668ff','#6fd4ff',{h:3.4,r:.86,z:1.12}),la:laBuat(1.75,4.9,1,.13),pt:ptBuat(1),R:new Riwayat(),v:V3(),x:o.x,z:o.z});if(q.bd.parent!=sc){sc.add(q.bd,q.la,q.pt);q.la.material.uniforms.uS.value.y=4.9*(.62+.38*kk);if(!q.se&&o.rig.m.geometry.sg){q.se=seBuat(o.rig);q.se.geometry=o.rig.m.geometry.sg;q.se.material.uniforms.uK.value=1}}if(q.se){q.se.visible=low<1;alir(q.se.material.uniforms,dt,0)}{const tn=p&&p.ct<0?1:v.s>1?.5:0;q.R.isi(o.g.position,dt);q.la.position.copy(o.g.position);q.la.position.y-=.12;laJalan(q.la,q.R,o.g.position,kk,dt,tn);ptJalan(q.pt,q.R,low<2&&kk>.6?kk:0,dt,T,tn)}q.bd.position.copy(o.g.position);if(hyp(o.x-q.x,o.z-q.z)<2)q.v.lerp(_g1.set((o.x-q.x)/(dt||1)*.22,0,(o.z-q.z)/(dt||1)*.22),1-Math.exp(-dt*5));q.x=o.x;q.z=o.z;q.bd.material.uniforms.uV.value.copy(q.v);krJalan(q.bd,kk*kk,dt,p&&p.ct<0?1:v.s>1?.5:0);
+ if(on&&p&&p.ln){if(!q.ln){q.ln=slBuat(LN+1,.17,.17,2);q.js=slBuat(2,.36,.22,1.5);q.ln.material.uniforms.uN.value=q.js.material.uniforms.uN.value=auN;q.js.material.uniforms.uK.value=.8;sc.add(q.ln,q.js)}q.js.visible=v.s>0;if(q.js.visible){o.pole.updateWorldMatrix(true,false);q.js.q[0].set(0,.4,0).applyMatrix4(o.pole.matrixWorld);q.js.q[1].set(0,3.76,0).applyMatrix4(o.pole.matrixWorld);slIsi(q.js)}if(p.ln.visible)slBenang(q.ln,p.ln);const u=q.ln.material.uniforms;q.ln.visible=p.ln.visible;u.uK.value=mix(u.uK.value,p.ln.visible?1:0,1-Math.exp(-dt*6));u.uG.value=v.s>1?.6:0;alir(u,dt,u.uG.value);alir(q.js.material.uniforms,dt,u.uG.value);if(p.bb.geometry!=kbG)p.bb.geometry=kbG;p.bb.rotation.y=T*.9;if(!q.ca){q.ca=kcBuat();sc.add(q.ca)}const a=p.bb.visible&&(v.s==1&&p.ct>1||v.s==3),k=q.ca.material.uniforms.uK;k.value=mix(k.value,a?1:0,1-Math.exp(-dt*4));q.ca.visible=k.value>.01;if(a)q.ca.position.set(p.bb.position.x,.1,p.bb.position.z)}}
+function saktiBuang(o){const q=o.sk;if(!q)return;if(q.se){if(q.se.parent)q.se.parent.remove(q.se);q.se.material.dispose()}for(const k of['bd','la','pt','ln','js','ca'])if(q[k]){sc.remove(q[k]);q[k].material.dispose();if(q[k].n)q[k].geometry.dispose()}o.sk=null}

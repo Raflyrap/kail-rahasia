@@ -1,0 +1,15 @@
+publik/
+node_modules
+online/uji/uji.html
+game/index.html
+game/test.html
+*.log
+.firebase/
+firebase-tools.*
+__pycache__/
+# kunci rahasia jangan pernah masuk repo
+*service-account*.json
+*firebase-adminsdk*.json
+.env*
+*.jks
+*.keystore

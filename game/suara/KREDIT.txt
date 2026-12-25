@@ -1,0 +1,7 @@
+Semua suara di sini berlisensi CC0 atau domain publik.
+Lagu: Kevin MacLeod (Waterlilies 4, 5, 6; Ancient Rite; Forbidden Island; Infinite Peace) dan Monplaisir (Sincere Love; On the road, looking at your feet), dari arsip FreePD.
+Ombak, hujan, burung, jangkrik, angin, arus: rekaman Freesound CC0 (SecureSubset, richwise, felix.blume, IceVFX, dan lainnya).
+Gulungan pancing: rekaman ratchet Ben Burnes. Langkah, koin, kain, steel drum: Kenney. Cipratan: 40 CC0 water sfx.
+Cipratan, gulungan, dan senar diracik ulang berlapis dari rekaman di atas, ditambah gelembung dan tetesan buatan sendiri.
+Deburan ombak satuan: dipotong dari rekaman ombak CC0 yang sama, hantaman rendahnya buatan sendiri.
+suara/kristal.wav: dibuat sendiri dari hitungan (suara-kristal.py), bebas dipakai

@@ -1,0 +1,5 @@
+// bagian Firebase yang dipakai game, dibungkus jadi satu file (window.FBS)
+import{initializeApp}from'firebase/app';
+import{initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,connectAuthEmulator,signInAnonymously,signInWithPopup,linkWithPopup,signInWithCredential,linkWithCredential,reauthenticateWithPopup,reauthenticateWithCredential,GoogleAuthProvider,signOut,deleteUser}from'firebase/auth';
+import{getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,writeBatch,serverTimestamp}from'firebase/firestore/lite';
+window.FBS={initializeApp,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,connectAuthEmulator,signInAnonymously,signInWithPopup,linkWithPopup,signInWithCredential,linkWithCredential,reauthenticateWithPopup,reauthenticateWithCredential,GoogleAuthProvider,signOut,deleteUser,getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,writeBatch,serverTimestamp};

@@ -1,0 +1,1 @@
+window.FBC={apiKey:"AIzaSyClOa18iH8h7dBhPvh0_vNj41DkvAeCn20",authDomain:"kail-rahasia.firebaseapp.com",projectId:"kail-rahasia",storageBucket:"kail-rahasia.firebasestorage.app",messagingSenderId:"933606738448",appId:"1:933606738448:web:028a368715a75067bf9895"};

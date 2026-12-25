@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+*.b64 -diff
+game/ikan/*.txt -diff

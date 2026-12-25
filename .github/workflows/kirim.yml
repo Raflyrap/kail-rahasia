@@ -1,0 +1,44 @@
+name: Rakit dan kirim ke Firebase
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kirim
+  cancel-in-progress: false
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KUNCI: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rakit game
+        run: python3 online/bangun.py
+      - name: Cek kode
+        run: |
+          python3 - <<'P'
+          import re
+          s=open('publik/index.html').read()
+          assert 'window.E=s' not in s and 'window.FBE=1' not in s
+          open('/tmp/game.js','w').write(max(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',s,re.S),key=len))
+          P
+          node --check /tmp/game.js
+      - name: Kirim ke Firebase
+        if: env.KUNCI != ''
+        run: |
+          printf '%s' "$KUNCI" > "$RUNNER_TEMP/kunci.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/kunci.json"
+          npx --yes firebase-tools@14.27.0 deploy --only firestore:rules,hosting --project kail-rahasia --non-interactive
+      - name: Hapus kunci
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kunci.json"
+      - name: Kunci belum dipasang
+        if: env.KUNCI == ''
+        run: echo "::warning::Belum dikirim. Pasang secret FIREBASE_SERVICE_ACCOUNT dulu."
