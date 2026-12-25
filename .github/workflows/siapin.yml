@@ -1,0 +1,51 @@
+name: Siapin database mabar
+# dijalanin manual, aman diulang: bikin Realtime Database kalau belum ada, pasang aturan, isi pemilik kalau masih kosong
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  siapin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KUNCI: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      P: kail-rahasia
+      DB: kail-rahasia-default-rtdb
+    steps:
+      - uses: actions/checkout@v4
+      - name: Masuk
+        run: |
+          printf '%s' "$KUNCI" > "$RUNNER_TEMP/kunci.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/kunci.json" --quiet 2>/dev/null
+      - name: Bikin database di Singapore
+        run: |
+          H="Authorization: Bearer $(gcloud auth print-access-token)"; A=https://firebasedatabase.googleapis.com/v1beta/projects/$P/locations
+          c=$(curl -s -o /tmp/o -w '%{http_code}' -H "$H" "$A/-/instances")
+          echo "cek: $c"; python3 -c "import json;d=json.load(open('/tmp/o'));print([(i['name'].split('/')[3:],i.get('type'),i.get('state')) for i in d.get('instances',[])], d.get('error',{}).get('message','')[:300])"
+          [ "$c" = 200 ] || exit 1
+          if grep -q '"name"' /tmp/o; then echo "udah ada, nggak bikin lagi"; exit 0; fi
+          c=$(curl -s -o /tmp/o -w '%{http_code}' -X POST -H "$H" -H 'Content-Type: application/json' -d '{"type":"DEFAULT_DATABASE"}' "$A/asia-southeast1/instances?databaseId=$DB")
+          echo "bikin: $c"; python3 -c "import json;d=json.load(open('/tmp/o'));print(d.get('databaseUrl'),d.get('type'),d.get('state'),d.get('error',{}).get('message','')[:300])"
+          [ "$c" = 200 ]
+      - name: Pasang aturan
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/kunci.json"
+          npx --yes firebase-tools@14.27.0 deploy --only database --project $P --non-interactive
+      - name: Isi pemilik
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/kunci.json"
+          FT="npx --yes firebase-tools@14.27.0"
+          $FT database:get /pemilik --project $P --instance $DB > /tmp/pm 2>/dev/null || { echo "gagal baca pemilik"; exit 1; }
+          if ! grep -qx 'null' /tmp/pm; then echo "pemilik udah keisi, nggak diubah"; exit 0; fi
+          $FT auth:export /tmp/akun.json --format=json --project $P >/dev/null 2>&1 || { echo "gagal baca daftar akun"; exit 1; }
+          python3 - <<'X'
+          import json
+          L=[u['localId'] for u in json.load(open('/tmp/akun.json')).get('users',[]) if any(p.get('providerId')=='google.com' for p in u.get('providerUserInfo',[]))]
+          print('akun Google yang pernah login:',len(L))
+          open('/tmp/uid','w').write(json.dumps(L[0]) if len(L)==1 else '')
+          X
+          [ -s /tmp/uid ] || { echo "::warning::pemilik belum diisi, akun Google-nya nggak pas satu"; exit 0; }
+          $FT database:set /pemilik /tmp/uid --force --project $P --instance $DB >/dev/null 2>&1 && echo "pemilik keisi"
+      - name: Bersihin
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kunci.json" /tmp/akun.json /tmp/uid /tmp/pm
