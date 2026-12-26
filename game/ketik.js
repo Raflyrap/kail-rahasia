@@ -2,7 +2,7 @@
 // Android: layar penuh dan dikunci landscape dari sentuhan pertama. Kalau dikeluarin sendiri, nggak dipaksa lagi (tombolnya ada di Setelan)
 const LPN={no:0,ja:0};
 async function layarPenuh(){const e=document.documentElement;if(LPN.ja||!e.requestFullscreen)return;LPN.ja=1;try{if(!document.fullscreenElement)await e.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(_){}LPN.ja=0}
-if(coarse&&!window.TANPATU){const pasang=e=>{if(e.pointerType=='mouse'||LPN.no||document.fullscreenElement||mode!='play'&&!(e.target.closest&&e.target.closest('#go,#lgt,#mk')))return;layarPenuh()};addEventListener('pointerup',pasang,true);
+if(coarse&&!window.TANPATU){const pasang=e=>{if(e.pointerType=='mouse'||LPN.no||document.fullscreenElement||mode!='play'&&!(e.target.closest&&e.target.closest('#go,#lgt,#mk,#buka.naik')))return;layarPenuh()};addEventListener('pointerup',pasang,true);
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!document.hidden&&document.hasFocus())LPN.no=1;setTimeout(resize,80)})}
 // Papan ketik ini cuma kepakai kalau layarnya kita putar sendiri (rot), soalnya papan ketik HP bakal muncul berdiri
 const KTK={on:null,el:null,hal:0,sf:0,ul:0},KTH=[['qwertyuiop','asdfghjkl','zxcvbnm'],['1234567890','@#&-+()/%','*"\':;!?']];
