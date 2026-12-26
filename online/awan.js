@@ -2,7 +2,7 @@
 // Save di HP tetap yang utama, server jadi salinan amannya. Tiap kiriman punya nomor versi (r) yang naik satu-satu:
 // kalau nomor di server lebih baru dari yang terakhir HP ini tahu, berarti akunnya dimainin di HP lain.
 var AWN={siap:false,u:null,m:{u:'',r:0,k:0},nama:'',st:'',sibuk:0,due:0,beku:0};
-const kr_AWK=KEY+'-awan',AWS=u=>KEY+'-s-'+u,NAMAR=/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/,NAMAX=/^(admin|owner|moderator|kailrahasia|sistem|system|google)/,kunciN=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
+const kr_AWK=KEY+'-awan',AWS=u=>KEY+'-s-'+u,NAMAR=/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/,NAMAX=/^(admin|owner|moderator|kailrahasia|mancingbae|sistem|system|google)/,kunciN=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 const lsG=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v=='string'?v:JSON.stringify(v));return true}catch(e){return false}};
 {const m=lsG(kr_AWK);if(m&&typeof m.u=='string'&&Number.isInteger(m.r))AWN.m={u:m.u,r:m.r,k:m.k?1:0,w:m.w}}
 const awM=()=>lsS(kr_AWK,AWN.m);

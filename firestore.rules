@@ -7,7 +7,7 @@ service cloud.firestore {
     function kunci(n) { return n.lower().replace('[^a-z0-9]', ''); }
     function namaSah(n) {
       return n is string && n.size() >= 2 && n.size() <= 15 && n.matches('^[A-Za-z0-9][A-Za-z0-9 ._-]*$')
-        && kunci(n).size() >= 2 && !kunci(n).matches('^(admin|owner|moderator|kailrahasia|sistem|system|google).*');
+        && kunci(n).size() >= 2 && !kunci(n).matches('^(admin|owner|moderator|kailrahasia|mancingbae|sistem|system|google).*');
     }
 
     // progres: cuma pemiliknya, nomor versi harus naik satu-satu biar dua HP nggak saling nimpa

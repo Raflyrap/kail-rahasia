@@ -1,5 +1,5 @@
 @echo off
-title Kail Rahasia - kirim ke Firebase
+title Mancing Bae - kirim ke Firebase
 cd /d "%~dp0"
 if not exist "firebase.json" goto belum
 if exist "online\bangun.py" python online\bangun.py
