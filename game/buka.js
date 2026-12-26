@@ -14,4 +14,7 @@ var BKA={on:0};
  o.addEventListener('click',tap);o.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap()}});
  // kamera: rendah di atas air, menghadap dermaga, pelan-pelan naik dan geser
  BKA.kam=y=>{const k=calm?1:1-Math.exp(-max(0,T-(BKA.t0??=T))*1.1),a=P.f+.42+S(T*.13)*.09,D=10.5-k*1.2;GP.set(P.x+S(a)*D,y+.5+k*1.5,P.z+K(a)*D);const j=vw/vh>1.5?4.7:3;GL.set(P.x-K(a)*j,y+2.9-k*.2,P.z+S(a)*j)};
+ // layar masuk: lebih dekat, karakternya di kanan menghadap pemain, pulau di belakangnya. Sesekali dadah
+ BKA.dekat=y=>{const w=calm?0:1,a=P.f-.42+S(T*.21)*.07*w,D=5.9+S(T*.16)*.2*w,j=vw/vh>1.9?2.5:vw/vh>1.5?2:1.3;GP.set(P.x+S(a)*D,y+1.75+S(T*.27)*.14*w,P.z+K(a)*D);GL.set(P.x-K(a)*j,y+2.12,P.z+S(a)*j)};
+ if(!calm)setInterval(()=>{if(mode=='title'&&!MK&&!BKA.on&&!document.hidden)HR.play('greet',.2,2)},7500);
  BKA.mulai=mulai}
