@@ -2,8 +2,8 @@
 const LVX=[12,40,130,600,4000],LMAX=100,butuh=n=>Math.round(12*n**1.55)*5,kaliV=()=>sv.vip?2:1,mkOn=()=>sv.vip&&sv.mk;
 // gerbang iklan: game ini belum punya iklan. Nanti cek ini dulu sebelum nampilin apa pun
 const bolehIklan=()=>!sv.vip;
-// batas level: mancing otomatis 15, naik perahu 20, main di pulau lain 25. Owner bebas
-const MINL={auto:15,perahu:20,pulau:25},lvB=n=>AD.own||myLv()>=n,kurang=(a,n)=>{snd('open');toast(a+' minimal level '+n+'. Kamu baru level '+myLv(),3.5)};let PLG=0;
+// batas level: mancing otomatis 5, naik perahu 20, main di pulau lain 25. Owner bebas
+const MINL={auto:5,perahu:20,pulau:25},lvB=n=>AD.own||myLv()>=n,kurang=(a,n)=>{snd('open');toast(a+' minimal level '+n+'. Kamu baru level '+myLv(),3.5)};let PLG=0;
 function pulang(){setAuto(false);if(PLG)return;PLG=1;toast('Belum bisa mancing di '+ISL[sv.isl].n+', harus level '+MINL.pulau+'. Kamu dibalikin ke Pulau Kelapa buat farming dulu',4.5);setTimeout(()=>{PLG=0;if(mode=='play'&&sv.isl&&!P.sail&&!lvB(MINL.pulau)){if(tab)open('');warp(0)}},2000)}
 const lvOf=x=>{let n=1;while(n<LMAX&&x>=butuh(n)){x-=butuh(n);n++}return[n,x,butuh(n)]},xpIkan=({f,w})=>Math.round(LVX[f.r]*(1+f.i*.3)*(.8+.5*cl((w-f.lo)/(f.hi-f.lo||1)))),myLv=()=>lvOf(sv.xp)[0];
 // simpanan lama belum punya XP: dihitung dari ikan yang pernah ketangkap
