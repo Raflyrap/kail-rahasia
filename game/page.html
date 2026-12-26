@@ -266,7 +266,7 @@ var LDP=(s,b)=>{const l=document.getElementById('load'),k=document.getElementByI
 if(AMAN)LDP('Memuat pulau, mode ringan');setTimeout(()=>{if(!document.getElementById('load').hidden&&document.getElementById('ldb').hidden)LDP('Muatnya lama banget. Tunggu sebentar lagi, atau coba buka lagi.',1)},35000);
 if(!window.THREE){MUAT.tulis(0);LDP('Mesin 3D gagal diunduh. Cek internet, lalu buka lagi.',1)}else{const FAIL=e=>{LDP('Game gagal jalan: '+e.message,1);console.error(e)};
 /*MODELS*/
-loadModels("/*B64*/","/*ATLAS*/").then(()=>{
+loadLod("/*LOD*/").catch(()=>{LOD={}}).then(()=>loadModels("/*B64*/","/*ATLAS*/")).then(()=>{
 /*GAMEB*/
 /*GAME*/
 /*TEST*/}).catch(FAIL)}
