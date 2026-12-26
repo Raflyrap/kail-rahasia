@@ -1,0 +1,48 @@
+name: Siapin alamat baru
+# aman diulang: bikin alamat mancing-bae.web.app kalau belum ada, terus izinin login Google dari situ
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alamat.yml']
+permissions:
+  contents: read
+jobs:
+  alamat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KUNCI: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      P: kail-rahasia
+      SITUS: mancing-bae
+    steps:
+      - name: Masuk
+        run: |
+          printf '%s' "$KUNCI" > "$RUNNER_TEMP/kunci.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/kunci.json" --quiet 2>/dev/null
+      - name: Bikin alamat
+        run: |
+          H="Authorization: Bearer $(gcloud auth print-access-token)"; A=https://firebasehosting.googleapis.com/v1beta1/projects/$P/sites
+          c=$(curl -s -o /tmp/o -w '%{http_code}' -H "$H" "$A/$SITUS")
+          if [ "$c" = 200 ]; then echo "::notice::alamat udah ada"; exit 0; fi
+          c=$(curl -s -o /tmp/o -w '%{http_code}' -X POST -H "$H" -H 'Content-Type: application/json' -d '{}' "$A?siteId=$SITUS")
+          m=$(python3 -c "import json;d=json.load(open('/tmp/o'));print(d.get('defaultUrl') or d.get('error',{}).get('message','')[:300])")
+          if [ "$c" = 200 ]; then echo "::notice::alamat jadi: $m"; else echo "::error::gagal bikin alamat ($c): $m"; exit 1; fi
+      - name: Izinin login Google dari alamat baru
+        run: |
+          H="Authorization: Bearer $(gcloud auth print-access-token)"; A=https://identitytoolkit.googleapis.com/admin/v2/projects/$P/config
+          c=$(curl -s -o /tmp/o -w '%{http_code}' -H "$H" -H "X-Goog-User-Project: $P" "$A")
+          [ "$c" = 200 ] || { echo "::error::gagal baca daftar domain login ($c)"; exit 1; }
+          # cuma nambah, domain yang udah ada nggak dibuang
+          python3 - <<'X'
+          import json,os
+          L=json.load(open('/tmp/o')).get('authorizedDomains',[]);s=os.environ['SITUS'];B=[d for d in(s+'.web.app',s+'.firebaseapp.com') if d not in L]
+          assert L,'daftar kosong, nggak jadi diubah'
+          open('/tmp/b','w').write(json.dumps({'authorizedDomains':L+B}) if B else '')
+          X
+          if [ ! -s /tmp/b ]; then echo "::notice::domain login udah ada"; exit 0; fi
+          c=$(curl -s -o /tmp/o -w '%{http_code}' -X PATCH -H "$H" -H "X-Goog-User-Project: $P" -H 'Content-Type: application/json' -d @/tmp/b "$A?updateMask=authorizedDomains")
+          if [ "$c" = 200 ]; then echo "::notice::domain login ditambah"; else echo "::error::gagal nambah domain login ($c)"; exit 1; fi
+      - name: Bersihin
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kunci.json" /tmp/o /tmp/b
