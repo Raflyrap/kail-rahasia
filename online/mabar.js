@@ -36,6 +36,8 @@ const KRN=(()=>{const RG=new Set();let geser=0;let D=null,U='',nyala=false;const
  const db={collection:c=>{let q=()=>B().query(R(c),B().limitToFirst(500));const o={orderBy:k=>{o.k=k;return o},limit:n=>{q=()=>o.k?B().query(R(c),B().orderByChild(o.k),B().limitToLast(n)):B().query(R(c),B().limitToFirst(n));return o},onSnapshot:(f,g)=>B().onValue(q(),s=>{const L=[];s.forEach(x=>{const v=buka(x.val()&&x.val().j);if(v)L.push({id:x.key,data:()=>v})});f({docs:L,metadata:{fromCache:false}})},e=>g&&g(sal(e)))};return o},
   doc:k=>({set:async v=>{try{await B().set(R(k),{j:JSON.stringify(v),t:B().rtStamp()})}catch(e){throw sal(e)}}})};
  const orangku={id:async()=>U,isOwner:async()=>{const s=await B().rtGet(R('pemilik'));return s.val()===U}};
- return{async use(n){if(!['user','db','room'].includes(n))return null;await siap;return n=='user'?orangku:n=='db'?db:ruang('lobby')},
+ return{// lama bolak-balik ke server. null = belum nyambung pertama kali
+  async ping(){if(!D)return null;const t=performance.now();await Promise.race([B().rtGet(R('pemilik')),new Promise((_,n)=>setTimeout(()=>n(Error('lama')),6e3))]);return Math.max(1,Math.round(performance.now()-t))},
+  async use(n){if(!['user','db','room'].includes(n))return null;await siap;return n=='user'?orangku:n=='db'?db:ruang('lobby')},
   async hapus(){if(!D)return;for(const k of['chat/','prof/'])await batas(B().remove(R(k+U)))},// keluar dari semua ruang selagi akunnya masih sah, kalau nggak karakternya nyangkut di server
   async tutup(){await Promise.race([Promise.all([...RG].map(r=>r.leave())),new Promise(r=>setTimeout(r,4000))])},putus(){if(D)B().goOffline(D)}}})();
