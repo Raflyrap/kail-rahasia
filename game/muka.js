@@ -1,5 +1,6 @@
 // ===== mata dan mulut: digambar sendiri di kanvas waktu game dibuka, terus dicat langsung ke kulit muka lewat bahan =====
 // Mata kiri itu cermin mata kanan, jadi selalu lurus dan sama. Kotak: 8 kolom x 5 baris, 256x204
+// baris terakhir kolom 3-8 dipotong kecil 12 x 2 (128x102): 0-10 alis, 11-17 isi pipi
 // 0-9 mata kebuka (cowo 5, cewe 5), 10-19 setengah merem, 20-21 merem, 22-31 mulut, 32-33 mulut lagi ngomong
 // di kotak mata: merah = garis dan bulu mata, hijau = bagian yang kebuka, biru = bayangan kelopak
 const MKU={t:{value:null},e:{value:[]}};
@@ -37,18 +38,54 @@ const buka=(w,y,o,h,isi,b=1)=>{const U=pts([-w,y],[-w*.45,y+o],[w*.45,y+o],[w,y]
 ()=>{kuas(pts([-.9,-.85],[.1,-1.5],[1.2,-1.35],[2.2,-.55]),x=>.85*Math.sin(Math.PI*x),'#e08a84a0');kuas(pts([-2.5,-.25],[-.8,-.75],[1.4,-.6],[3.2,1.05]),x=>.26+.3*Math.sin(Math.PI*Math.min(1,x*.9+.05)),G1);lk([2.85,.85],[3.15,1.05],[3.4,1.2],[3.45,1.5],.34)}
 ].forEach((f,i)=>kotak(22+i,15.06,f));
 kotak(32,15.06,()=>buka(2.3,.5,.45,1.9,()=>{el(0,-1.5,1.6,.8,LD);gigi(3,.62,.4)}));kotak(33,15.06,()=>buka(2.9,.9,.7,3.5,()=>{el(0,-2.3,2.1,1.35,LD);gigi(4,.95,.6)}));
+// ---- alis dan isi pipi, kotak kecil. Alis kanan (pangkal di kiri), 1 satuan = 6,2 titik
+const kcl=(n,k,f)=>{const X=512+n%12*128,Y=816+(n/12|0)*102;g.save();g.beginPath();g.rect(X,Y,128,102);g.clip();g.translate(X+64,Y+51);g.scale(k,-k);g.lineCap=g.lineJoin='round';f();g.restore()};
+let sd=11;const ac=()=>(sd=(sd*16807)%2147483647)/2147483647;
+// a pangkal, b c lengkung, d ekor, w tebal, h banyak helai yang keluar garis
+const alis=(a,b,c,d,w,h=.35,cut=[])=>{const L=pts(a,b,c,d,40),T=x=>w*Math.min(1,.62+x*2.2)*(1-Math.pow(x,2.4)*.86);kuas(L,T,'#fff');for(let i=0;i<46;i++){const x=.01+.93*i/46,p=L[Math.round(x*40)],q=L[Math.min(40,Math.round(x*40)+3)],m=Math.atan2(q[1]-p[1],q[0]-p[0]),u=(ac()-.5)*T(x)*.95,j=m+(x<.16?1.15:.55)*(1-x*.75)*(u<0?1:.7)+(ac()-.5)*.2,l=(.9+ac()*.7)*(.55+h)*(w/1.6);const X=p[0]-Math.sin(m)*u,Y=p[1]+Math.cos(m)*u;kuas([[X,Y],[X+Math.cos(j)*l*.5,Y+Math.sin(j)*l*.5],[X+Math.cos(j)*l,Y+Math.sin(j)*l*.9]],x=>.3*(1-x)+.05,'#fff')}
+ g.globalCompositeOperation='destination-out';for(const x of cut){const p=L[Math.round(x*40)];g.beginPath();g.moveTo(p[0]-.55,p[1]-2.2);g.lineTo(p[0]+.75,p[1]+2.2);g.lineWidth=.95;g.strokeStyle='#000';g.stroke()}g.globalCompositeOperation='source-over'};
+const SL=[[-6.6,-.9],[-3,1.5],[2.4,2.5],[7.2,-.5],1.9,.35];
+[[[-6.3,-.6],[-2.6,1.4],[2.4,1.9],[6.9,-.6],1.35,.3],[[-6.5,-.7],[-3,1.3],[2.6,2.1],[7.2,-.4],1.7,.12],[[-6.2,-.5],[-2.6,1.5],[2.4,2.1],[7.0,-.8],.85,.12],[[-6.8,-.7],[-3,1.3],[2.6,2.1],[7.3,-.5],2.5,.5],[[-6.3,-1.3],[-3,2.4],[2.6,3.1],[7.1,-1.2],1.3,.2],[[-6.6,.1],[-2.6,.7],[2.6,.8],[7.1,-.1],1.75,.3],[[-6.8,-2.0],[-2.6,.3],[2.8,2.9],[7.3,.7],2.0,.25],[...SL,[.70]],[...SL,[.60,.76]],[[-6.8,-.6],[-2.8,1.3],[2.6,1.8],[7.1,-.7],2.15,1.15],SL].forEach((q,i)=>kcl(i,8.1,()=>alis(...q)));
+const blr=(x,y,a,b,c,f=.35)=>{const q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,c);q.addColorStop(f,c);q.addColorStop(1,c.slice(0,7)+'00');g.save();g.translate(x,y);g.scale(a,b);g.fillStyle=q;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},jrw=(x,y,r)=>{blr(x,y,r*1.9,r*1.7,'#e0564c70',.2);blr(x,y,r,r*.95,'#d5473fd8',.45);blr(x-r*.15,y+r*.2,r*.42,r*.4,'#ffe9cdf0',.4)};
+kcl(11,8.1,()=>{for(let i=0;i<20;i++){const a=ac()*6.28,r=Math.sqrt(ac());blr(Math.cos(a)*r*5.6,Math.sin(a)*r*2.9,.26+ac()*.24,.24+ac()*.2,'#9a5a3688',.5)}});
+kcl(12,8.1,()=>{jrw(1.6,1.2,.72);jrw(-1.9,-1.5,.55);jrw(3.9,-1.9,.42)});kcl(13,8.1,()=>{jrw(.4,-1.0,.68);jrw(3.0,1.0,.45)});
+kcl(14,8.1,()=>{kuas(pts([-.5,1.5],[.55,.8],[.55,-.8],[-.5,-1.5]),x=>.5*Math.sin(Math.PI*x)+.03,'#8f4a3c99');blr(.55,0,1.1,1.9,'#8f4a3c30',.1);blr(-1.2,0,1.1,1.6,'#ffffff30',.1)});
+kcl(15,8.1,()=>{blr(0,0,.62,.6,'#3a221cf2',.72);blr(-.16,.2,.2,.16,'#a07868a0',.3)});
+kcl(16,8.1,()=>{g.rotate(-.36);const R=(x,y,w,h,r,c)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=c;g.fill()};R(-5.1,-1.85,10.2,3.5,1.7,'#8a563c50');R(-5,-1.6,10,3.4,1.65,'#e9b48a');R(-5,-.2,10,1.9,.95,'#f3c49c');R(-1.75,-1.35,3.5,2.9,.4,'#fbe3c8');for(const x of[-3.7,-2.7,2.7,3.7])for(const y of[-.75,.15,1.05]){g.beginPath();g.arc(x,y,.17,0,7);g.fillStyle='#b97a55';g.fill()}});
+kcl(17,8.1,()=>{for(let i=0;i<13;i++){const x=(ac()*2-1)*5.6;blr(x,(ac()*2-1)*1.5-Math.abs(x)*.08,.24+ac()*.2,.22+ac()*.18,'#9a5a3680',.5)}});
 const t=new T3.CanvasTexture(C);t.flipY=false;t.premultiplyAlpha=true;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=T3.LinearMipmapLinearFilter;MKU.t.value=t;MKU.e.value=MKB.map(q=>{const y=q.y*.93;return new T3.Vector4((y-.15-.9*q.b+q.c*.4)/100,q.x*.97/100,y/100,0)});return C}
 // ukuran pilih kotak di titik, dibaca bahan orang
-const MUKAV=`if(vEy.x>.5){vEm=0.;vIr=pow(kt.rgb,vec3(2.2));float mt=floor(kt.a*255.+.5),fc=step(4.5,mt),bk=0.,op=0.;
+// dari titik kepala: kn = 0, alis + 12 pipi, mulut, bola mata + 8 warna pipi. tg = warna alis. kt = warna iris + bentuk mata
+// tulang eyes = kedip, lash = lebar / ngomong / mingkem, mouth = lengkung senyum, brow = naik turun alis
+const MUKAV=`mkO=vec3(-1.);if(vEy.x>.5){vEm=0.;vIr=pow(kt.rgb,vec3(2.2));float mt=floor(kt.a*255.+.5),fc=step(4.5,mt),bk=0.,ml=floor(kn.z*255.+.5),tk=0.,mg=0.,wd=1.,cu=0.,ao=0.;
 #if defined(USE_SKINNING)&&defined(BONE_TEXTURE)
-float hl=length(getBoneMatrix(3.)[1].xyz),r1=length(getBoneMatrix(18.)[1].xyz)/hl;bk=(1.-length(getBoneMatrix(17.)[1].xyz)/hl)/.9;op=r1<.05?0.:(r1-.25)/.8;
+mat4 bH=getBoneMatrix(3.),bL=getBoneMatrix(18.),bB=getBoneMatrix(19.);float hl=length(bH[1].xyz);bk=(1.-length(getBoneMatrix(17.)[1].xyz)/hl)/.9;wd=length(bL[0].xyz)/hl;tk=clamp(length(bL[1].xyz)/hl-.02,0.,1.);mg=clamp(length(bL[2].xyz)/hl-.02,0.,1.);cu=length(getBoneMatrix(20.)[1].xyz)/hl-1.;vec4 bp=vec4(0.,1.95,.28,1.);ao=clamp(dot(bH[1].xyz,(bB*bp-bH*bp).xyz)/(hl*hl),-.03,.03);
 #endif
-vKp=vec3(bk>.74?20.+fc:bk>.28?10.+mt:mt,op>.55?33.:op>.06?32.:22.+floor(kn.z*255.+.5),fc);vEy.y=floor(kn.w*255.+.5);vKn=vec4(0.,uMe[int(mt)].xyz);}`;
+float ot=(ml>3.5&&ml<7.5)||(ml>.5&&ml<1.5)?1.:0.,ap=floor(kn.y*255.+.5);
+vKp=vec3(bk>.74?20.+fc:bk>.28?10.+mt:mt,ml+(ot>.5?16.:0.),fc+2.*ap);vEy.y=floor(kn.w*255.+.5);vKn=vec4(0.,uMe[int(mt)].xyz);vKt=vec4(pow(max(tg,vec3(0.)),vec3(2.2)),ao);mkO=vec3(ot>.5?max(1.-mg,tk):tk,clamp(wd-.5,0.,1.),clamp(cu*.5+.5,0.,1.))*.15;}`;
 // iris: 0 biasa, 1 bening, 2 embun, 3 senja, 4 permata, 5 purnama. Semuanya pupil bulat, bedanya di cahaya
-const MATA=`vec3 eyE=vec3(0.);if(vEy.x>.5){float fc=vKp.z;vec2 q=vLp.xy;float sd=q.x<0.?-1.:1.,dp=step(.1,vLp.z);vec2 ec=vec2(sd*.118,mix(1.928,1.866,fc)),ep=q-ec,eu=vec2(ep.x*sd/.2,-ep.y/.159375)+.5,mu=vec2(q.x/.196,-(q.y-mix(1.800,1.737,fc))/.1561875)+.5;
-float ei=floor(vKp.x+.5),mi=floor(vKp.y+.5);vec2 kc=vec2(.125,.19921875);vec4 te=texture2D(uMk,(vec2(mod(ei,8.),floor(ei/8.))+clamp(eu,.01,.99))*kc),tm=texture2D(uMk,(vec2(mod(mi,8.),floor(mi/8.))+clamp(mu,.01,.99))*kc);
-vec2 ea=step(abs(eu-.5),vec2(.48)),ma=step(abs(mu-.5),vec2(.48));te*=ea.x*ea.y*dp;tm*=ma.x*ma.y*dp;vec3 sk=max(vColor,vec3(.02));float A=0.;
-if(te.r+te.g>.003){float id=floor(vEy.y+.5);vec2 p=(ep-vec2(0.,vKn.y))/vKn.zw;float d=length(p),aa=fwidth(d)+.02,ir=1.-smoothstep(1.-aa,1.,d),t=clamp(.5-p.y*.5,0.,1.);
+const MATA=`vec3 eyE=vec3(0.);if(vEy.x>.5){float ap=floor(vKp.z+.5),fc=mod(ap,2.),ey=mix(1.928,1.866,fc);ap=floor(ap*.5);float al=mod(ap,12.),pp=floor(ap/12.),wb=floor(floor(vEy.y+.5)/8.);vec2 q=vLp.xy;float sd=q.x<0.?-1.:1.,dp=step(.1,vLp.z);vec2 ec=vec2(sd*.118,mix(1.928,1.866,fc)),ep=q-ec,eu=vec2(ep.x*sd/.2,-ep.y/.159375)+.5;
+vec3 sk=max(vColor,vec3(.02));
+// pipi: rona digambar pakai rumus, isinya dari kotak kecil
+{vec2 c=vec2(q.x*sd,q.y-ey);vec3 bc=wb<.5?vec3(1.,.42,.46):wb<1.5?vec3(1.,.56,.36):wb<2.5?vec3(1.,.40,.28):wb<3.5?vec3(.80,.30,.46):vec3(.95,.22,.24);float b=0.;
+if(pp<.5||pp>4.5){vec2 e=(c-vec2(.158,-.078))/vec2(.044,.026);b=exp(-dot(e,e))*(pp>4.5?.34:.52);}
+else if(pp>1.5&&pp<2.5){float e=length((c-vec2(.156,-.076))/vec2(.040,.033));b=.72*(1.-smoothstep(.30,1.25,e));}
+else if(pp>2.5&&pp<3.5){vec2 r=c-vec2(.172,-.056);r=vec2(r.x*.80+r.y*.60,-r.x*.60+r.y*.80)/vec2(.066,.021);b=exp(-dot(r,r))*.68;}
+else if(pp>3.5&&pp<4.5){float y=(c.y+.060+.10*c.x)/.030;b=exp(-y*y)*smoothstep(.235,.10,c.x)*.50;}
+b*=dp;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*bc+bc*.035,b);
+// hidung sama kelopak dikasih bayangan tipis biar mukanya nggak rata
+vec2 n=(vec2(q.x,q.y-ey)-vec2(0.,-.086))/vec2(.020,.0065);float sh=exp(-dot(n,n))*.20;n=(vec2(abs(q.x)-.105,q.y-ey-.050))/vec2(.055,.012);sh+=exp(-dot(n,n))*.07;n=(vec2(q.x,q.y-ey+.172))/vec2(.030,.008);sh+=exp(-dot(n,n))*.10;diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.52,.46),sh*dp);
+vec2 kz=vec2(.0625,.099609375);
+#define KCL(n,u) (vec2(.25,.796875)+(vec2(mod(n,12.),floor((n)/12.))+clamp(u,.02,.98))*kz)
+#define KDL(u) (step(abs(u.x-.5),.47)*step(abs(u.y-.5),.47)*dp)
+float id=-1.;vec2 dc=vec2(.150,-.076);if(pp>4.5&&pp<5.5)id=11.;else if(pp>5.5&&pp<6.5)id=sd>0.?12.:13.;else if(pp>6.5&&pp<7.5){id=14.;dc=vec2(.108,-.112);}else if(pp>7.5&&pp<8.5&&sd>0.){id=15.;dc=vec2(.088,-.104);}else if(pp>8.5&&sd<0.)id=16.;
+if(id>-.5){vec2 u=vec2(c.x-dc.x,dc.y-c.y)/vec2(.125,.0996)+.5;if(id>15.5)u.x=1.-u.x;vec4 t=texture2D(uMk,KCL(id,u))*KDL(u);if(t.a>.004)diffuseColor.rgb=mix(diffuseColor.rgb,pow(clamp(t.rgb/t.a,0.,1.),vec3(2.2))*(id>15.5?1.:.35)+(id>15.5?vec3(0.):diffuseColor.rgb*pow(clamp(t.rgb/t.a,0.,1.),vec3(1.2))*.65),t.a);}
+if(pp>4.5&&pp<5.5){vec2 u=vec2(q.x,ey-.070-q.y)/vec2(.125,.0996)+.5;vec4 t=texture2D(uMk,KCL(17.,u))*KDL(u);if(t.a>.004)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*pow(clamp(t.rgb/t.a,0.,1.),vec3(1.2)),t.a);}
+// alis. Yang silet cuma sebelah
+{float a=al;if(a>6.5&&a<8.5&&sd>0.)a=10.;vec2 u=vec2(c.x-.119,.0855+vKt.a-c.y)/vec2(.125,.0996*mix(1.,.86,fc))+.5;float t=texture2D(uMk,KCL(a,u)).a*KDL(u);diffuseColor.rgb=mix(diffuseColor.rgb,vKt.rgb*.30+vec3(.002),clamp(t*1.05,0.,.95));}}
+float ei=floor(vKp.x+.5);vec2 kc=vec2(.125,.19921875);vec4 te=texture2D(uMk,(vec2(mod(ei,8.),floor(ei/8.))+clamp(eu,.01,.99))*kc);
+vec2 ea=step(abs(eu-.5),vec2(.48));te*=ea.x*ea.y*dp;float A=0.;
+if(te.r+te.g>.003){float id=mod(floor(vEy.y+.5),8.);vec2 p=(ep-vec2(0.,vKn.y))/vKn.zw;float d=length(p),aa=fwidth(d)+.02,ir=1.-smoothstep(1.-aa,1.,d),t=clamp(.5-p.y*.5,0.,1.);
 vec3 hi=vIr/max(max(vIr.r,max(vIr.g,vIr.b)),.05),c=mix(vIr,hi*max(.07,dot(vIr,vec3(.4))),.35);
 vec3 e=mix(c*.42,mix(c*1.2,hi,.07),smoothstep(.15,.95,t));float br=smoothstep(.95,.1,length(p-vec2(0.,-.52)));
 if(id>.5&&id<1.5)e+=hi*br*.38;else if(id>2.5&&id<3.5)e=mix(e,mix(hi,vec3(1.,.55,.30),.6)*.75,smoothstep(.45,1.,t)*.85);else if(id>3.5&&id<4.5){float n=.5+.5*sin(atan(p.y,p.x)*22.);e+=hi*(.10+.30*n*smoothstep(.35,.6,d)*smoothstep(.98,.8,d));}else if(id>4.5)e+=hi*(br*.24+.6*exp(-pow((length(p-vec2(0.,.10))-.72)/.085,2.))*smoothstep(.1,-.45,p.y));else e+=hi*br*.07;
@@ -57,4 +94,28 @@ vec3 w=mix(vec3(.90,.90,.93),vec3(.52,.53,.66),te.b*.75);e=mix(e,e*.45,te.b*.8);
 float h1=1.-smoothstep(.20,.27,length((p-vec2(-.30,.40))*vec2(1.,.92))),h2=1.-smoothstep(.09,.15,length(p-vec2(.36,-.42)));if(id>1.5&&id<2.5)h2=max(h2,max(1.-smoothstep(.07,.12,length(p-vec2(.02,-.62))),1.-smoothstep(.06,.10,length(p-vec2(.40,.24)))));float h=max(h1,h2*.85)*ir;w=mix(w,vec3(1.),h);
 float k=clamp(te.r*1.05,0.,1.);A=te.g+(1.-te.g)*k;eyE=vec3(.22)*h*te.g*(1.-k);if(id>3.5&&id<4.5)eyE+=e*ir*te.g*.12*(1.-pu)*(1.-k);
 diffuseColor.rgb=diffuseColor.rgb*(1.-A)+(te.g*w*(1.-k)+vec3(.020,.013,.017)*k)/sk;}
-if(tm.a>.004){vec3 m=pow(clamp(tm.rgb/tm.a,0.,1.),vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb,m/sk,tm.a);}}`;
+// mulut: gambar mingkem dan gambar kebuka dicampur, yang kebuka tingginya ngikut seberapa mangap
+{float mv=floor(vKp.y+.5),ot=step(15.5,mv),ml=mv-16.*ot;vec3 mp=vTg/.15;float x=q.x/(mp.y+.5),y=q.y-mix(1.800,1.737,fc)-(mp.z*2.-1.)*x*x*7.,o=mp.x,w=smoothstep(.07,.30,o),
+c1=22.+(ot>.5?0.:ml),c2=ot>.5?22.+ml:33.;vec2 a=vec2(x/.196,-y/.1561875)+.5,b=vec2(x/(.196*(ot>.5?mix(.86,1.,min(o,1.)):1.)),-((y-.004)/max(o,.07)+.004)/.1561875)+.5,ma=step(abs(a-.5),vec2(.48)),mb=step(abs(b-.5),vec2(.48));
+vec4 tm=mix(texture2D(uMk,(vec2(mod(c1,8.),floor(c1/8.))+clamp(a,.01,.99))*kc)*ma.x*ma.y,texture2D(uMk,(vec2(mod(c2,8.),floor(c2/8.))+clamp(b,.01,.99))*kc)*mb.x*mb.y,w)*dp;
+if(tm.a>.004){vec3 m=pow(clamp(tm.rgb/tm.a,0.,1.),vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb,m/sk,tm.a);}}}`;
+// ===== bentuk kepala: dipahat dari satu kepala dasar. L = lebar di 7 tinggi (ubun, dahi, mata, tulang pipi, mulut, rahang, dagu), d = dagu turun, k = dagu maju
+const WJY=[.36,.16,0,-.07,-.13,-.18,-.235],WJL=[
+{L:[.99,.98,.945,.905,.865,.825,.79],d:.022,k:.002},{L:[1.0,1.0,.985,.99,.98,.945,.86],d:-.008,k:-.004},{L:[.98,.965,.94,.93,.955,1.02,1.12],d:.014,k:.004},{L:[.99,.98,.94,.875,.79,.70,.58],d:.036,k:.006},{L:[.95,.93,.885,.86,.84,.82,.80],d:.060,k:.002},{L:[1.0,1.02,.98,.915,.81,.695,.54],d:.018,k:.004},{L:[.95,.935,.94,.965,.865,.735,.62],d:.032,k:.004},{L:[.97,.955,.90,.83,.785,.775,.75],d:.040,k:.004}],
+ssW=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)},wjS=(q,e)=>{const Y=WJY,L=q.L;if(e>=Y[0])return L[0];for(let i=1;i<7;i++)if(e>=Y[i])return L[i]+(L[i-1]-L[i])*ssW((e-Y[i])/(Y[i-1]-Y[i]));return L[6]};
+// geser satu titik kepala (w = bobot)
+function wjGeser(P,i,q,ey,w){const x=P[i],y=P[i+1],z=P[i+2],e=y-ey;let X=x*wjS(q,e),Y=y,Z=z;
+ // garis rahang naik ke arah kuping, bukan rata kayak mangkok
+ Y+=.075*ssW((.20-z)/.24)*ssW((-.085-e)/.12);Y-=q.d*ssW((-.045-e)/.17)*ssW((z-.02)/.16);
+ // dagu maju dikit, bawah bibir masuk dikit, ujung hidung lebih jelas
+ const f=Math.exp(-x*x/.0042);Z+=q.k*f*ssW((-.165-e)/.05)+.012*Math.exp(-x*x/.0004-(e+.072)**2/.0005)-.005*f*Math.exp(-((e+.165)**2)/.0003);
+ // belakang kepala membulat turun ke tengkuk
+ if(z<0)Z=z*(1-.42*ssW((-.01-e)/.17)*ssW(-z/.05));
+ P[i]=x+(X-x)*w;P[i+1]=y+(Y-y)*w;P[i+2]=z+(Z-z)*w}
+const WJC=new Map();function kepala(c,wj){const k=c+wj;let r=WJC.get(k);if(r)return r;const g=MD.g['kpl'+c],a=g.attributes,P=a.position.array.slice(),J=a.skinIndex.array,I=g.index.array,n=P.length/3,ey=c=='f'?1.866:1.928;let q=WJL[wj]||WJL[0];if(c=='m')q={...q,L:q.L.map((v,i)=>v+[0,0,0,.004,.015,.03,.04][i])};for(let i=0;i<n;i++)if(J[i*4]==3)wjGeser(P,i*3,q,ey,1);
+ const H=new Map(),W=new Int32Array(n),N=new Float32Array(n*3),O=a.position.array;for(let i=0;i<n;i++){const h=Math.round(O[i*3]*5000)+','+Math.round(O[i*3+1]*5000)+','+Math.round(O[i*3+2]*5000);if(!H.has(h))H.set(h,i);W[i]=H.get(h)}
+ for(let t=0;t<I.length;t+=3){const[A,B,C]=[I[t]*3,I[t+1]*3,I[t+2]*3],u=[0,1,2].map(j=>P[B+j]-P[A+j]),v=[0,1,2].map(j=>P[C+j]-P[A+j]),m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const z of[A,B,C])for(let j=0;j<3;j++)N[W[z/3]*3+j]+=m[j]}
+ const M=a.normal.array.slice();for(let i=0;i<n;i++)if(J[i*4]==3){const w=W[i]*3,l=Math.hypot(N[w],N[w+1],N[w+2])||1;for(let j=0;j<3;j++)M[i*3+j]=N[w+j]/l*127}
+ // kulit kepala pakai satu warna rata, pipi dan bibir sekarang dilukis terpisah
+ const U=a.uv.array.slice();let b=0,d=9;for(let i=0;i<n;i++)if(J[i*4]==3){const e=Math.hypot(O[i*3],O[i*3+1]-ey-.17,O[i*3+2]-.3);if(e<d){d=e;b=i}}const bu=U[b*2],bv=U[b*2+1];for(let i=0;i<n;i++)if(J[i*4]==3){U[i*2]=bu;U[i*2+1]=bv}
+ r={P,N:M,U};WJC.set(k,r);return r}

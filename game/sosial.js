@@ -19,7 +19,7 @@ const pengikut=K=>{let n=sv.fl[K]?1:0;const m=myK();for(const[k,e]of PR.d)if(k!=
 // semua yang diketahui tentang satu pemain: yang lagi online didahuluin
 const hidup=K=>{for(const o of PE.values())if(o.K==K)return o};
 function orang(K){if(K==myK()){const a=aku();return{...a,K,me:1,on:1,by:AD.own?AD.id:uid}}const o=hidup(K),e=PR.d.get(K),t=sv.tm[K];if(o)return{...(e||{}),...(o.pd||{}),K,n:o.n,by:o.by,l:o.v.l,c:o.v.c,lv:o.v.lv,on:1,id:o.id,g:o.pd?o.pd.g:e?e.m.length:0};if(e)return{...e,K,g:e.m.length};return t?{K,n:clean(t.n,NMAX)||'Pemancing',c:t.l&&t.l[0]=='f'?'f':'m',l:lkPar(t.l)||lkFix(null,'m'),lv:0}:null}
-const potret=(l,c,dada)=>{const id='@pf'+(dada?'b':'')+lkStr(l,c);cthumb([[id,()=>tutupM(lkParts(l,c),l),dada?.12:.22,1,dada?[1.86,1.55]:0]],dada?128:360);return IC[id]};
+const potret=(l,c,dada)=>{const id='@pf'+(dada?dada>1?'c':'b':'')+lkStr(l,c);cthumb([[id,()=>tutupM(lkParts(l,c),l),dada?.12:.22,1,dada?dada>1?[c=='f'?1.90:1.96,.98]:[1.86,1.55]:0]],dada?128:360);return IC[id]};
 // ----- presence: kartu profil singkat, permintaan teman, jawaban -----
 const SO={k:'',srv:null,t:0,fr:null,ak:[],ct:{},q:[],now:null,pm:'',pk:''};
 const kirimP=v=>{if(srv)srv.presence(v).catch(()=>{})};

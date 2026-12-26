@@ -33,7 +33,7 @@ v=ganti(v,"Mic belum diizinin. Kalau di aplikasi Claude, coba buka lewat browser
 src['voice.js']=v
 src['admin.js']=ganti(src['admin.js'],"Kalau nggak nyambung juga, buka gamenya dari claude.ai.","Kalau nggak nyambung juga, cek internet kamu.")
 g='\n'.join(src[f] for f in L)+'\n'+open(os.path.join(A,'awan.js')).read()+'\n'+open(os.path.join(A,'baru.js')).read()
-g=g.replace('/*BUSANA*/',rd('busana.js')).replace('__DEBUR__',rd('debur.json')).replace('__AWAN__',json.dumps({k:'data:image/webp;base64,'+base64.b64encode(rd('langit/'+k+'.webp','rb')).decode() for k in['cerah','kabut','senja','malam','hujan','badai']})).replace('__KRISTAL__',rd('kristal.json')).replace('__SPRITE__',rd('sprite.json'))
+g=g.replace('/*BUSANA*/',rd('busana.js')+rd('asesoris.js')).replace('__DEBUR__',rd('debur.json')).replace('__AWAN__',json.dumps({k:'data:image/webp;base64,'+base64.b64encode(rd('langit/'+k+'.webp','rb')).decode() for k in['cerah','kabut','senja','malam','hujan','badai']})).replace('__KRISTAL__',rd('kristal.json')).replace('__SPRITE__',rd('sprite.json'))
 p=rd('page.html')
 p=ganti(p,'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="three.min.js"></script><script src="firebase.js"></script><script src="firebase-config.js"></script>/*UJI*/')
 p=re.sub(r'<meta name="claude:search"[^>]*>','',p)
