@@ -25,12 +25,12 @@ for(int i=0;i<${OMN};i++){vec4 k=W[i];if(k.x>12.)continue;float s=k.x-dtA(vq.y,k
  if(d>-.2&&D>-1.2){float e=sst(${OMD}.,11.,D),h=hh(d,s,m);wa=max(wa,sst(.02,.3,h)*e);face=max(face,sst(-1.,-.2,x)*sst(.35,-.1,x)*sst(.1,.5,h));
   float cr=exp(-x*x/(x<0.?.16:.10+.5*br));fo=max(fo,cr*sst(.80-.75*br-aa,1.0-.65*br+aa,mix(n2*.55+n3*.45,n1*.5+.25,min(1.,aa*3.)))*(.25+.75*br)*sst(.1,.35,m));}
  /* jejak buih di belakang ombak yang sudah pecah */
- float bk=x-.2,since=s-(${OMD}.-(2.2+m*4.))/${OMV};if(since>0.&&bk>0.&&d>-.1){float z=(d<2.2+m*4.?1.:0.),f=exp(-bk/(1.2+2.6*m))*z*exp(-max(0.,since-1.6)*.55);fo=max(fo,sst(1.-f*.72,1.18-f*.72,rg)*min(1.,f*1.7));}
+ float bk=x-.2,since=s-(${OMD}.-(2.2+m*4.))/${OMV};if(since>0.&&bk>0.&&d>-.1){float z=sst(2.6+m*4.2+n1*.9-n2*.5,.9+m*2.8,d),f=exp(-bk/(1.2+2.6*m))*z*exp(-max(0.,since-1.6)*.55);fo=max(fo,sst(1.-f*.72,1.18-f*.72,rg)*min(1.,f*1.7));}
  /* air naik di pasir lalu surut */
- float u=s-${OMD}./${OMV};if(u>0.&&d<.5){float na=u<1.25?sin(u/1.25*1.5708):max(0.,1.-pow((u-1.25)/2.7,1.35)),Rm=.5+m*2.35,R=Rm*na+(n1-.5)*.7*min(1.,na*3.)+(n2-.5)*.18,l=-d;
+ float u=s-${OMD}./${OMV};if(u>0.&&d<3.2){float tp=sst(3.1,.1,d+(n2-.5)*1.1);float na=u<1.25?sin(u/1.25*1.5708):max(0.,1.-pow((u-1.25)/2.7,1.35)),Rm=.5+m*2.35,R=Rm*na+(n1-.5)*.7*min(1.,na*3.)+(n2-.5)*.18,l=-d;
   float in_=sst(R,R-.12,l);film=max(film,in_*min(1.,na*5.));float up=u<1.25?1.:exp(-(u-1.25)*.9);
   fo=max(fo,exp(-pow((l-R+.13)/(.10+.16*up),2.))*(.45+.55*up)*min(1.,na*4.)*sst(.12,.5,n2+.45*up));
-  fo=max(fo,in_*sst(1.-.62*up,1.16-.6*up,rg)*(.35+.6*up)*min(1.,na*3.));
+  fo=max(fo,in_*sst(1.-.62*up*tp,1.16-.6*up*tp,rg)*(.35+.6*up)*min(1.,na*3.)*tp);
   float top=Rm+(n1-.5)*.7;if(u>1.)wet=max(wet,sst(top,top-.35,l)*exp(-(u-1.)*.17)*sst(12.,9.5,k.x));else wet=max(wet,in_);}}
 vec3 V=normalize(eye-w),c=vec3(.0);float a=0.;
 if(d<.15){a=wet*.34;c=vec3(.16,.13,.10)*(.4+.6*H);a=max(a,0.);float fl=film*.52;vec3 wc=mix(A,H,.35+.4*pow(1.-max(V.y,0.),3.));c=mix(c,wc,fl/max(.001,fl+a*(1.-fl)));a=fl+a*(1.-fl);a*=sst(.15,-.1,d)*.999+.001;}
