@@ -21,6 +21,17 @@
         "j": {}, "t": {}, "$x": { ".validate": false }
       }
     },
+    // boost shop buat satu server: cuma boleh naik satu tingkat dari yang lagi aktif, dan paling lama nambah 1 jam
+    "boost": {
+      ".read": "auth != null",
+      "$r": {
+        "$k": {
+          ".write": "auth != null && newData.exists() && $r.matches(/^server-[1-9]$/) && $k.matches(/^[lm]$/)",
+          ".validate": "newData.hasChildren(['x','u','n','b']) && newData.child('b').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().length < 20 && newData.child('x').isNumber() && newData.child('x').val() <= 5 && newData.child('u').isNumber() && (data.exists() && data.child('u').val() > now ? newData.child('x').val() === data.child('x').val() + 1 && newData.child('u').val() <= data.child('u').val() + 3601000 && newData.child('u').val() >= data.child('u').val() : newData.child('x').val() === 1 && newData.child('u').val() > now && newData.child('u').val() <= now + 3630000)",
+          "x": {}, "u": {}, "n": {}, "b": {}, "$x": { ".validate": false }
+        }
+      }
+    },
     "chat": {
       ".read": "auth != null",
       ".indexOn": "t",
