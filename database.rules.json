@@ -49,6 +49,16 @@
         "j": {}, "t": {}, "$x": { ".validate": false }
       }
     },
+    // papan peringkat: satu baris per akun, pemilik nggak ikut. Hitungannya cuma boleh naik secepat orang bisa narik ikan
+    "papan": {
+      ".read": "auth != null",
+      ".indexOn": "n",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('pemilik').val() !== auth.uid)",
+        ".validate": "newData.hasChildren(['n','m','l','t']) && newData.child('n').isNumber() && newData.child('n').val() > 0 && newData.child('n').val() % 1 === 0 && newData.child('n').val() <= (data.exists() ? data.child('n').val() + (now - data.child('t').val()) / 2500 + 20 : 3000) && newData.child('t').val() === now",
+        "n": {}, "t": {}, "m": { ".validate": "newData.isString() && newData.val().length < 24" }, "l": { ".validate": "newData.isString() && newData.val().length < 400" }, "$x": { ".validate": false }
+      }
+    },
     "ruang": {
       "$r": {
         ".read": "auth != null && $r.matches(/^(lobby|server-[1-9])$/)",
