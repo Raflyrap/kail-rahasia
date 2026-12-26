@@ -49,6 +49,28 @@
         "j": {}, "t": {}, "$x": { ".validate": false }
       }
     },
+    // mail dari pemilik: buat semua (global) atau satu akun (u). Yang punya cuma boleh baca dan ngehapus kotaknya sendiri
+    "surat": {
+      "global": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && root.child('pemilik').val() === auth.uid && $id.matches(/^[a-z0-9]{6,24}$/)",
+          ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 4000 && newData.child('t').val() === now",
+          "j": {}, "t": {}, "$x": { ".validate": false }
+        }
+      },
+      "u": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('pemilik').val() === auth.uid)",
+          ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+          "$id": {
+            ".write": "auth != null && root.child('pemilik').val() === auth.uid && $id.matches(/^[a-z0-9]{6,24}$/)",
+            ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 4000 && newData.child('t').val() === now",
+            "j": {}, "t": {}, "$x": { ".validate": false }
+          }
+        }
+      }
+    },
     // papan peringkat: satu baris per akun, pemilik nggak ikut. Hitungannya cuma boleh naik secepat orang bisa narik ikan
     "papan": {
       ".read": "auth != null",

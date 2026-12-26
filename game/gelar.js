@@ -48,7 +48,7 @@ gelAku=()=>AD.own&&JT.t?gelIsi(100+JT.t):sv.gelar==100?gelIsi(100,topKu()):gelPu
 const gelEl=(e,g)=>{e.className='gel'+(g?' '+g.k:'');e.textContent=g?g.i>100?'[ '+g.n+' ]':g.n:'';if(g&&g.a){e.style.setProperty('--a',g.a);e.style.setProperty('--b',g.b)}};
 function gelPakai(i){if(i>100)i=100;if(i&&i!=100&&!gelPunya(i))return;sv.gelar=sv.gelar==i?0:i;save();prCpt();snd('ev');if(i&&sv.gelar)buzz(20)}
 // tiap dua detik: ada title baru nggak
-function gelStep(){if(Date.now()<JT.cek||mode!='play')return;JT.cek=Date.now()+2e3;if(AD.own)return;const L=[];for(const g of GEL)if(!sv.gelarL[g[0]]){const[a,b]=g[6]();if(a>=b){sv.gelarL[g[0]]=1;JT.baru[g[0]]=1;L.push(g)}}
+function gelStep(){if(Date.now()<JT.cek||mode!='play'||tab&&tab!='prf')return;JT.cek=Date.now()+2e3;if(AD.own)return;const L=[];for(const g of GEL)if(!sv.gelarL[g[0]]){const[a,b]=g[6]();if(a>=b){sv.gelarL[g[0]]=1;JT.baru[g[0]]=1;L.push(g)}}
  if(L.length){save();if(L.length==1)toast('Title baru: '+L[0][1]+'. Pasang di Profil',4,L[0][4]);else toast('Kamu dapat '+L.length+' title. Pasang di Profil',4,'#ffd257');snd('win',2);if(tab=='prf')draw()}}
 // ===== papan peringkat: tiga pemancing yang paling banyak narik ikan. Pemilik game nggak dihitung =====
 const PAP={L:[],m:new Map(),r:0,ok:0,db:null,due:0,n0:null,t0:0,k:'',img:{},kc:'',g:null,cv:null,tx:null};

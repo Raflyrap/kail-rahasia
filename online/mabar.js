@@ -37,11 +37,15 @@ const KRN=(()=>{const RG=new Set();let geser=0;let D=null,U='',nyala=false;const
   // papan peringkat: satu baris per akun, diurut dari yang paling banyak
   papan:(n,f)=>B().onValue(B().query(R('papan'),B().orderByChild('n'),B().limitToLast(n)),s=>{const L=[];s.forEach(x=>{L.push({...x.val(),id:x.key})});f(L)},()=>{}),
   async papanTulis(v){const k='papan/'+U,o=(await B().rtGet(R(k))).val(),j=Date.now()+geser;v={...v,n:Math.min(v.n,o?o.n+Math.floor(Math.max(0,j-o.t)/2500)+10:3000),t:B().rtStamp()};if(!o||v.n!=o.n||v.m!=o.m||v.l!=o.l)await B().set(R(k),v);return v.n},
+  // mail: surat/global buat semua, surat/u/{akun} buat satu akun
+  surat:f=>{for(const[k,j]of[['g','surat/global'],['u','surat/u/'+U]])B().onValue(R(j),s=>{const L=[];s.forEach(x=>{L.push({id:x.key,v:buka(x.val()&&x.val().j)})});f(k,L)},()=>{})},
+  async suratKirim(u,id,v){try{await batas(B().set(R(u?'surat/u/'+u+'/'+id:'surat/global/'+id),{j:JSON.stringify(v),t:B().rtStamp()}))}catch(e){throw sal(e)}},
+  async suratHapus(u,id){try{await batas(B().remove(R(u?'surat/u/'+u+'/'+id:'surat/global/'+id)))}catch(e){throw sal(e)}},
   doc:k=>({set:async v=>{try{await B().set(R(k),{j:JSON.stringify(v),t:B().rtStamp()})}catch(e){throw sal(e)}}})};
  const orangku={id:async()=>U,isOwner:async()=>{const s=await B().rtGet(R('pemilik'));return s.val()===U}};
  return{boost:(n,f)=>B().onValue(R('boost/server-'+n),s=>f(s.val(),geser),()=>{}),async boostBeli(n,k,v){try{await batas(B().set(R('boost/server-'+n+'/'+k),{...v,u:Math.round(v.u+geser)}))}catch(e){throw e&&e.code=='lama'?e:sal(e)}},
   // lama bolak-balik ke server. null = belum nyambung pertama kali
   async ping(){if(!D)return null;const t=performance.now();await Promise.race([B().rtGet(R('pemilik')),new Promise((_,n)=>setTimeout(()=>n(Error('lama')),6e3))]);return Math.max(1,Math.round(performance.now()-t))},
   async use(n){if(!['user','db','room'].includes(n))return null;await siap;return n=='user'?orangku:n=='db'?db:ruang('lobby')},
-  async hapus(){if(!D)return;for(const k of['chat/','prof/','papan/'])await batas(B().remove(R(k+U)))},// keluar dari semua ruang selagi akunnya masih sah, kalau nggak karakternya nyangkut di server
+  async hapus(){if(!D)return;for(const k of['chat/','prof/','papan/','surat/u/'])await batas(B().remove(R(k+U)))},// keluar dari semua ruang selagi akunnya masih sah, kalau nggak karakternya nyangkut di server
   async tutup(){await Promise.race([Promise.all([...RG].map(r=>r.leave())),new Promise(r=>setTimeout(r,4000))])},putus(){if(D)B().goOffline(D)}}})();

@@ -14,7 +14,7 @@ async function hrKlaim(){if(HR0.z||!hrBisa())return;HR0.z=1;if(tab=='hr')draw();
  if(sbOn()&&sv.hr.d>t)sv.hr.d=t;if(t<=sv.hr.d){save();toast('Hadiah hari ini sudah diklaim',3);if(tab)draw();return}
  const q=hrIsi(sv.hr.n);if(q.r)sv.it[q.r]=min(999,sv.it[q.r]+1);else if(q.s)sv.kn.o|=q.s.b;else sv.c+=q.c;sv.hr.n++;sv.hr.d=t;save();hrThumb();snd('win',q.s?3:q.r?2:1);if(q.s)knLagu(.5);
  toast(q.c?'Dapat '+rp(q.c)+' koin':(q.r?RAM[q.r].n:q.s.k+' '+q.s.n)+' masuk ke Tas',3.5,'',q.c?null:IC[q.r?'it'+q.r:'kn'+q.s.b]);hrTanda();ui();if(tab)draw()}
-const hrTanda=()=>{const a=mode=='play'&&hrBisa();$('#menub').classList.toggle('hdh',a);return a};
+const hrTanda=()=>{const a=mode=='play'&&hrBisa();$('#menub').classList.toggle('hdh',a||mode=='play'&&srBaru()>0);return a};
 // tiap detik: hitung mundur, titik merah di tombol menu, dan halaman hadiah kebuka sendiri sekali tiap masuk game
 function hrDetik(){if(mode!='play'){HR0.main=0;return}const a=hrTanda();if(!HR0.main++)hrSync();if(tuJalan())HR0.main=1;if(tab=='hr'&&HR0.lihat!==a)draw();if(HR0.ada===false&&a){if(tab!='hr')toast('Hadiah harian baru sudah bisa diklaim',3)}HR0.ada=a;const e=$('#hrs');if(e)e.textContent=hrSisa();
  if(a&&(HR0.auto??!window.TANPATU)&&!HR0.muncul&&HR0.main>4&&!tuJalan()&&!tab&&!FM&&!cineOn&&!sv.auto&&!P.sail&&!P.np&&!joy&&!P.go&&FS.s=='idle'&&$('#away').hidden&&!cOpen){HR0.muncul=1;open('hr')}}
