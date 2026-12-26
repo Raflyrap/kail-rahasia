@@ -19,7 +19,7 @@ echo Ngirim aturan keamanan dan game...
 "%~dp0firebase-tools.exe" deploy --only firestore:rules,database,hosting --project kail-rahasia
 if errorlevel 1 goto gagal
 echo.
-echo BERES. Buka di HP: https://kail-rahasia.firebaseapp.com
+echo BERES. Buka di HP: https://mancing-bae.web.app
 pause
 exit /b 0
 :belum
