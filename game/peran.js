@@ -13,7 +13,7 @@ function papanIsi(E,n,r,lv,g){const k=n+'|'+(r?r.r+r.t:'')+'|'+lv+'|'+(g?g.i:0);
 const BLN=5e3;function balon(m){const E=m.me?NSE:([...PE.values()].find(o=>o.K&&o.K==m.by+'/'+m.a)||{}).el;if(!E)return;papan(E);E.ql.push({x:m.x,u:Date.now()+BLN});if(E.ql.length>2)E.ql.shift();E.qk=''}
 function balonStep(E){const n=Date.now();while(E.ql.length&&E.ql[0].u<n)E.ql.shift();const k=E.ql.map(q=>q.u+q.x).join('|');if(E.qk!==k){const baru=E.ql.length>(E.qn||0)||E.qk==='';E.qk=k;E.qn=E.ql.length;E.q.replaceChildren(...E.ql.map(q=>{const p=document.createElement('p');p.textContent=q.x;return p}));const p=E.q.lastChild;if(baru&&p&&!calm&&p.animate)p.animate([{scale:.6,opacity:0},{scale:1,opacity:1}],{duration:180,easing:'cubic-bezier(.2,1.4,.4,1)'})}return E.ql.length>0}
 // ----- mode akun pemilik: owner atau member biasa -----
-function modeAkun(){const v=AD.real&&!sv.mb,b=AD.own;AD.own=v;NSE.k='';FS.lvk='';hudLv();if(v!=b){if(tab=='adm'&&!v)open('');SO.k='';if(srv)pubS();pubL();drawChat();if(tab)draw();ui()}}
+function modeAkun(){const v=AD.real&&!sv.mb,b=AD.own;AD.own=v;dnTombol();NSE.k='';FS.lvk='';hudLv();if(v!=b){if(tab=='adm'&&!v)open('');SO.k='';if(srv)pubS();pubL();drawChat();if(tab)draw();ui()}}
 function gantiMode(mb){if(!AD.real||!!sv.mb==!!mb)return;sv.mb=!!mb;save();modeAkun();prCpt();snd('ev');toast(mb?'Sekarang kamu member biasa. Harga toko normal, panel admin ilang':'Kamu balik jadi owner',3.5)}
 // ----- kelola user (tab di panel admin) -----
 const AU={q:'',K:'',r:'',t:'',k:''};
