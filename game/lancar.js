@@ -2,8 +2,14 @@
 // Bayangan nggak pernah nyala sendiri di HP: nyalain atau matiinnya maksa HP ngerakit ulang semua bahan gambar, dan itu yang bikin tersendat lama
 // low: 0 tinggi, 1 sedang, 2 rendah. MTU.r = paling irit, di bawah rendah
 const mtSimpan=()=>{if(coarse)try{localStorage.setItem(MTK(),low+MTU.r)}catch(e){}};
+// ----- rem keramaian: kalau berat waktu ada pemain lain, yang diirit duluan aura dan jumlah orang yang digambar, bukan grafisnya -----
+// n: 0 biasa, 1 aura orang lain cuma yang terdekat, 2 tanpa aura orang lain dan satu orang lebih sedikit, 3 dua orang terdekat aja
+const RMI={n:0,b:0,g:0,t:8},rmOrang=()=>{const m=low>1?3-MTU.r:low?4:6;return RMI.n>2?min(m,2):max(1,m-(RMI.n>1?1:0))},
+ rmAura=(o,k)=>{const m=low>1?1:low?2:6,r=o.rk||0;return RMI.n>1?0:r<(RMI.n?1:k?low?1:4:m)?1:0};
+function rmStep(f){let n=0;for(const o of PE.values())if(o.g)n++;if(!n){RMI.b=RMI.g=0;if(RMI.n&&PE.size<2){RMI.n=0;RMI.t=8}return}
+ if(f<40){RMI.g=0;if(RMI.n<3&&++RMI.b>=2){RMI.b=0;RMI.n++;RMI.t=min(60,RMI.t*1.5)}}else{RMI.b=0;if(f>54&&RMI.n){if(++RMI.g>=RMI.t){RMI.g=0;RMI.n--}}else RMI.g=0}}
 // dipanggil tiap frame, dinilai tiap sedetik. raw di atas 1 detik = habis pindah aplikasi, nggak dihitung
-function mutuStep(raw){if(raw>1||CKF.on){MTU.n=MTU.s=0;return}MTU.n++;MTU.s+=raw;if(MTU.s<1)return;const f=MTU.f=MTU.n/MTU.s;MTU.n=MTU.s=0;if(st.q!='auto'||AMAN||mode!='play'||st.fps>1)return;if(++MTU.w<4)return;
+function mutuStep(raw){if(raw>1||CKF.on){MTU.n=MTU.s=0;return}MTU.n++;MTU.s+=raw;if(MTU.s<1)return;const f=MTU.f=MTU.n/MTU.s;MTU.n=MTU.s=0;if(mode=='play'&&!(st.fps>1))rmStep(f);if(st.q!='auto'||AMAN||mode!='play'||st.fps>1)return;if(++MTU.w<4)return;
  const lv=+low+MTU.r;if(f<28&&lv<3){MTU.g=0;MTU.b+=f<15?2:1;if(MTU.b>=4){MTU.b=0;MTU.w=0;if(MTU.naik)MTU.naik=2;if(lv>1)MTU.r=low=1;low=lv<1?1:2;resize();mtSimpan()}}
  else{MTU.b=max(0,MTU.b-1);const m=coarse?1:0;if(f>50&&lv>m&&MTU.naik<2){if(++MTU.g>=20){MTU.g=0;MTU.w=0;MTU.naik=1;if(MTU.r)MTU.r=0;else low=lv-1;resize();mtSimpan()}}else MTU.g=0}}
 // badan sendiri ikut versi irit kalau grafisnya rendah, sama kayak pemain lain
