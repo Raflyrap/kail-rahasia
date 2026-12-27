@@ -2,12 +2,12 @@
 const HS=8,HK=3,HB0=21,_una=new T3.Vector3(),_unb=new T3.Vector3(),_unc=new T3.Vector3(),_unq=new T3.Quaternion(),_unr=new T3.Quaternion(),_unp=new T3.Quaternion(),_uns=new T3.Vector3(),_unm=new T3.Matrix4();
 // peta badan: sejauh mana baju, tas, kalung menonjol di tiap arah dan tinggi (pose dasar). Rambut selalu di luar peta ini
 const BNA=48,BNY=48,BY0=.70,BYS=.025,BZC=.0;
-function petaBadan(A,PK){const M=new Float32Array(BNA*BNY);for(const[g,t,nm]of A){if(!/^(bj|cl|rk|ts|lh|badan|kaki|tb)/.test(nm)&&t!='s')continue;if(/^kpl/.test(nm))continue;const a=g.attributes,P=PK[nm]||a.position.array,J=a.skinIndex.array,W=a.skinWeight.array,I=g.index.array,tas=/^ts/.test(nm),n=P.length/3,R=new Float32Array(n),Y=new Float32Array(n),H=new Float32Array(n);
+function*petaBadanG(A,PK){const M=new Float32Array(BNA*BNY);for(const[g,t,nm]of A){if(!/^(bj|cl|rk|ts|lh|badan|kaki|tb)/.test(nm)&&t!='s')continue;if(/^kpl/.test(nm))continue;yield;const a=g.attributes,P=PK[nm]||a.position.array,J=a.skinIndex.array,W=a.skinWeight.array,I=g.index.array,tas=/^ts/.test(nm),n=P.length/3,R=new Float32Array(n),Y=new Float32Array(n),H=new Float32Array(n);
   for(let i=0;i<n;i++){const x=P[i*3],z=P[i*3+2]-BZC;let l=0,kp=0;for(let k=0;k<4;k++){const j=J[i*4+k];if(j>4&&j<10&&j!=7)l+=W[i*4+k];if(j==3)kp+=W[i*4+k]}Y[i]=P[i*3+1];R[i]=l>90||kp>90&&t=='s'||Y[i]<BY0||Y[i]>1.72?-1:sqrt(x*x+z*z);if(R[i]>(/^ts4/.test(nm)?.33:tas?.62:.5))R[i]=-1;H[i]=atan2(x,z)/(2*PI)*BNA}
   const isi=(h,y,r)=>{const u=((floor(h+.5)%BNA)+BNA)%BNA,v=floor((y-BY0)/BYS+.5);if(v>=0&&v<BNY&&M[v*BNA+u]<r)M[v*BNA+u]=r};
-  for(let q=0;q<I.length;q+=3){const i=I[q],j=I[q+1],k=I[q+2];if(R[i]<0||R[j]<0||R[k]<0)continue;for(const[e,f]of[[i,j],[j,k],[k,i]]){let d=H[f]-H[e];d-=Math.round(d/BNA)*BNA;const m=min(8,Math.ceil(max(abs(d),abs(Y[f]-Y[e])/BYS))+1);for(let s=0;s<m;s++){const t=s/m;isi(H[e]+d*t,Y[e]+(Y[f]-Y[e])*t,R[e]+(R[f]-R[e])*t)}}}}
+  for(let q=0;q<I.length;q+=3){if(q%768==0)yield;const i=I[q],j=I[q+1],k=I[q+2];if(R[i]<0||R[j]<0||R[k]<0)continue;for(const[e,f]of[[i,j],[j,k],[k,i]]){let d=H[f]-H[e];d-=Math.round(d/BNA)*BNA;const m=min(8,Math.ceil(max(abs(d),abs(Y[f]-Y[e])/BYS))+1);for(let s=0;s<m;s++){const t=s/m;isi(H[e]+d*t,Y[e]+(Y[f]-Y[e])*t,R[e]+(R[f]-R[e])*t)}}}}
  // landai: di atas tonjolan rambut melebar pelan, di bawahnya jatuh hampir lurus, ke samping membulat
- const kr=.030,O=M.slice();for(let c=0;c<2;c++){for(let v=0;v<BNY;v++)for(let q=0;q<2;q++){for(let u=0;u<BNA*2;u++){const a=q?(BNA*2-u)%BNA:u%BNA,b=(a+(q?1:BNA-1))%BNA;O[v*BNA+a]=max(O[v*BNA+a],O[v*BNA+b]-kr)}}
+ const kr=.030,O=M.slice();for(let c=0;c<2;c++){yield;for(let v=0;v<BNY;v++)for(let q=0;q<2;q++){for(let u=0;u<BNA*2;u++){const a=q?(BNA*2-u)%BNA:u%BNA,b=(a+(q?1:BNA-1))%BNA;O[v*BNA+a]=max(O[v*BNA+a],O[v*BNA+b]-kr)}}
   for(let u=0;u<BNA;u++){for(let v=1;v<BNY;v++)O[v*BNA+u]=max(O[v*BNA+u],O[(v-1)*BNA+u]-.026);for(let v=BNY-2;v>=0;v--)O[v*BNA+u]=max(O[v*BNA+u],O[(v+1)*BNA+u]-.007)}}
  return O}
 function petaBaca(F,x,y,z){const v=(y-BY0)/BYS;if(v>=BNY-1)return 0;const w=max(0,v),v0=floor(w),t=w-v0,h=atan2(x,z-BZC)/(2*PI)*BNA+BNA,u0=floor(h),s=h-u0,a=u0%BNA,b=(a+1)%BNA,p=v0*BNA,q=p+BNA;return(F[p+a]*(1-s)+F[p+b]*s)*(1-t)+(F[q+a]*(1-s)+F[q+b]*s)*t}
@@ -16,13 +16,13 @@ function rambutLuar(P,a,b,F){for(let i=a*3;i<b*3;i+=3){const x=P[i],z=P[i+2]-BZC
 // peta dan lengan dititip di sisa tekstur tulang, jadi tiap orang punya petanya sendiri tanpa nambah gambar
 const PTO=200,PTL=PTO+BNA*BNY/4;function petaPasang(s){const n=32;s.boneMatrices=new Float32Array(n*n*4);s.boneTexture=new T3.DataTexture(s.boneMatrices,n,n,T3.RGBAFormat,T3.FloatType);s.boneTextureSize=n}
 // titik rambut dibagi ke untai menurut arah, dan ke ruas menurut kelenturannya (akar 0, ujung 1)
-function rbRig(P,X,J,W,a,b,ht,F0){if(F0)rambutLuar(P,a,b,F0);const n=b-a,F=new Float32Array(n),A=new Float32Array(n),zc=.026,pj=new Float32Array(HS*4*3),pa=new Float32Array(HS*4),pw=new Float32Array(HS*4);
- for(let v=0;v<n;v++){const i=a+v,q=i*3;let f=min(1,X[i*2]/43)**.7;if(ht)f*=cl((ht-.05-P[q+1])/.28);F[v]=f;A[v]=(Math.atan2(P[q],P[q+2]-zc)/(2*PI)+1)%1*HS;let c=0;for(let k=0;k<4;k++)if(J[i*4+k]==2)c+=W[i*4+k]/255;const s=Math.round(A[v])%HS;
+function*rbRigG(P,X,J,W,a,b,ht,F0){if(F0)rambutLuar(P,a,b,F0);yield;const n=b-a,F=new Float32Array(n),A=new Float32Array(n),zc=.026,pj=new Float32Array(HS*4*3),pa=new Float32Array(HS*4),pw=new Float32Array(HS*4);
+ for(let v=0;v<n;v++){if(!(v&1023))yield;const i=a+v,q=i*3;let f=min(1,X[i*2]/43)**.7;if(ht)f*=cl((ht-.05-P[q+1])/.28);F[v]=f;A[v]=(Math.atan2(P[q],P[q+2]-zc)/(2*PI)+1)%1*HS;let c=0;for(let k=0;k<4;k++)if(J[i*4+k]==2)c+=W[i*4+k]/255;const s=Math.round(A[v])%HS;
   for(let k=0;k<4;k++){const d=(f-(k?k/3:.12))/.11,w=Math.exp(-d*d);if(w<.02)continue;const o=s*4+k;pw[o]+=w;pa[o]+=w*c;for(let j=0;j<3;j++)pj[o*3+j]+=w*P[q+j]}}
  for(let s=0;s<HS;s++){for(let k=0;k<4;k++){const o=s*4+k;if(pw[o]>2){for(let j=0;j<3;j++)pj[o*3+j]/=pw[o];pa[o]/=pw[o]}else{const t=s/HS*2*PI;for(let j=0;j<3;j++)pj[o*3+j]=k>1?2*pj[(o-1)*3+j]-pj[(o-2)*3+j]:k?pj[(o-1)*3+j]+[S(t)*.03,-.1,K(t)*.03][j]:[S(t)*.28,2.02,zc+K(t)*.28][j];pa[o]=k?pa[o-1]:0}}
   // ruas yang kependekan dipanjangin dikit biar arahnya jelas
   for(let k=1;k<4;k++){const o=(s*4+k)*3,l=hyp(hyp(pj[o]-pj[o-3],pj[o+1]-pj[o-2]),pj[o+2]-pj[o-1]);if(l<.035)pj[o+1]-=.04}}
- for(let v=0;v<n;v++){const i=a+v,o=i*4,x=F[v]*3;if(x<.004){continue}const s0=floor(A[v])%HS,s1=(s0+1)%HS,u=A[v]-floor(A[v]),k=min(2,floor(x)),t=min(1,x-k),us=u*u*(3-2*u);let r=255;
+ for(let v=0;v<n;v++){if(!(v&511))yield;const i=a+v,o=i*4,x=F[v]*3;if(x<.004){continue}const s0=floor(A[v])%HS,s1=(s0+1)%HS,u=A[v]-floor(A[v]),k=min(2,floor(x)),t=min(1,x-k),us=u*u*(3-2*u);let r=255;
   [[s0,k,(1-us)*(1-t)],[s0,k+1,(1-us)*t],[s1,k,us*(1-t)],[s1,k+1,us*t]].forEach(([s,l,w],j)=>{const z=j==3?r:min(r,Math.round(w*255));r-=z;J[o+j]=l?HB0+s*HK+l-1:3;W[o+j]=z});X[i*2]*=.7}
  // jarak tiap simpul dari peta di pose dasar: segitu juga yang dijaga pas gerak
  const mg=new Float32Array(HS*4);if(F0)for(let i=0;i<HS*4;i++){const o=i*3;mg[i]=min(.05,hyp(pj[o],pj[o+2]-BZC)-petaBaca(F0,pj[o],pj[o+1],pj[o+2]))}return{p:pj,a:pa,F:F0,mg}}
