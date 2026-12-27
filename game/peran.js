@@ -7,7 +7,7 @@ const rolK=(K,mb)=>{if(!K)return null;const i=K.lastIndexOf('/');return AD.id&&K
 const tagE=r=>{const t=document.createElement('i');t.className='ow rl-'+r.r;if(r==OWR)t.innerHTML=ic('crown');t.append(r.t);return t};
 const nmIsi=(b,n,r,tag)=>{b.replaceChildren(...tag&&r?[tagE(r),' ']:[],nmV(n,r==OWR),...r?[cek()]:[])};
 // papan nama di atas kepala: balon chat, tag, nama + centang, level, ikan
-function papan(E){if(E.b)return E;const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;E.append(e);return e};E.q=mk('div','bcs');E.t=mk('i','tgk');E.b=mk('b');E.l=mk('em');E.s=mk('span');E.j=mk('i','gel');E.ql=[];return E}
+function papan(E){if(E.b)return E;const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;E.append(e);return e};E.m=mk('i','emo');E.q=mk('div','bcs');E.t=mk('i','tgk');E.b=mk('b');E.l=mk('em');E.s=mk('span');E.j=mk('i','gel');E.ql=[];return E}
 function papanIsi(E,n,r,lv,g){const k=n+'|'+(r?r.r+r.t:'')+'|'+lv+'|'+(g?g.i:0);if(E.k===k)return;E.k=k;E.t.textContent=r?'[ '+r.t+' ]':'';E.t.style.color=r?r.c:'';nmIsi(E.b,n,r);gelEl(E.j,g);E.l.textContent=lv?'Level '+lv:''}
 // balon chat 5 detik
 const BLN=5e3;function balon(m){const E=m.me?NSE:([...PE.values()].find(o=>o.K&&o.K==m.by+'/'+m.a)||{}).el;if(!E)return;papan(E);E.ql.push({x:m.x,u:Date.now()+BLN});if(E.ql.length>2)E.ql.shift();E.qk=''}
