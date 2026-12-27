@@ -10,7 +10,7 @@ const PNS={L:[],i:0,k:'',s:null,j:0};
   // 35718 = pertanyaan pertama yang bikin nunggu, 37297 = "udah jadi belum" yang nggak nunggu
   if(X)gl.getProgramParameter=function(p,q){if(q==35718&&!g0.call(gl,p,37297))throw NANTI;return g0.call(gl,p,q)};
   try{R.compile(s,cam);return 1}catch(e){if(e!==NANTI)throw e;return 0}finally{delete gl.getProgramParameter;R.debug.checkShaderErrors=c0;s.remove(m)}};
- const jalan=()=>{if(document.hidden||AMAN||PNS.mati||!X&&mode!='title')return;if(!PNS.s){PNS.s=new T3.Scene();PNS.sun=new T3.DirectionalLight();PNS.s.add(new T3.HemisphereLight(),PNS.sun)}
+ const jalan=()=>{if(document.hidden||AMAN||PNS.mati||mode=='play'&&(MTU.f<40||performance.now()<PNS.w)||CKF.on||!X&&mode!='title')return;if(!PNS.s){PNS.s=new T3.Scene();PNS.sun=new T3.DirectionalLight();PNS.s.add(new T3.HemisphereLight(),PNS.sun)}
   const k=''+sun.castShadow;if(k!=PNS.k){PNS.k=k;PNS.i=0}if(PNS.i>=BK.length)return;
-  try{const m=PNS.L[PNS.i]||(PNS.L[PNS.i]=BK[PNS.i]()||new T3.Group());if(satu(m)||++PNS.j>150){PNS.i++;PNS.j=0}}catch(e){PNS.er=String(e&&e.message);PNS.i++}};
+  try{const m=PNS.L[PNS.i]||(PNS.L[PNS.i]=BK[PNS.i]()||new T3.Group());if(satu(m)||++PNS.j>150){PNS.i++;PNS.j=0;PNS.w=performance.now()+1500}}catch(e){PNS.er=String(e&&e.message);PNS.i++}};
  setTimeout(()=>setInterval(jalan,X?130:700),X?1500:4000)}

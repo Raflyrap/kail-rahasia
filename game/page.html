@@ -429,10 +429,12 @@ textarea{width:100%;padding:9px 14px;border:0;background:#fff8e4;color:#22304f;b
 var MUAT={k:'kail-muat',baca(){try{return+localStorage.getItem(this.k)||0}catch(e){return 0}},tulis(n){try{localStorage.setItem(this.k,n)}catch(e){}}},AMAN=MUAT.baca()>0;MUAT.tulis(0);
 // baru dianggap mulai membangun dunia setelah unduhannya selesai, jadi nutup game pas lagi ngunduh nggak dikira macet
 MUAT.maju=n=>{const e=document.getElementById('bkp'),p=Math.min(100,Math.round(n*100));if(e){e.hidden=p>=100;e.textContent='Mengunduh '+p+'%'}};
-if(AMAN)LDP('Memuat pulau, mode ringan');
-MUAT.siap=()=>{MUAT.tulis(1);MUAT.maju(1);
 var LDP=(s,b)=>{const l=document.getElementById('load'),k=document.getElementById('ldb');l.hidden=false;if(b){document.getElementById('app').classList.remove('opn');document.getElementById('buka').hidden=true}document.getElementById('ldt').textContent=s;k.hidden=!b;k.onclick=()=>location.reload()};
-setTimeout(()=>{if(!document.getElementById('load').hidden&&document.getElementById('ldb').hidden)LDP('Muatnya lama banget. Tunggu sebentar lagi, atau coba buka lagi.',1)},35000)};
+if(AMAN)LDP('Memuat pulau, mode ringan');
+MUAT.siap=()=>{MUAT.tulis(1);MUAT.maju(1)};
+// ditutup baik-baik itu bukan macet, jadi bukaan berikutnya tetap normal
+addEventListener('pagehide',()=>{if(!MUAT.hb)MUAT.tulis(0)});
+setTimeout(()=>{if(!document.getElementById('load').hidden&&document.getElementById('ldb').hidden)LDP('Muatnya lama banget. Tunggu sebentar lagi, atau coba buka lagi.',1)},35000);
 if(!window.THREE){MUAT.tulis(0);LDP('Mesin 3D gagal diunduh. Cek internet, lalu buka lagi.',1)}else{const FAIL=e=>{LDP('Game gagal jalan: '+e.message,1);console.error(e)};
 /*MODELS*/
 loadLod("/*LOD*/").catch(()=>{LOD={}}).then(()=>loadModels("/*B64*/","/*ATLAS*/",+"/*UKUR*/"||0)).then(()=>{
