@@ -22,7 +22,7 @@ function alam(){const mau={ombak:P.sail?.95:.28+.34*sst(16,1,shore(P.x,P.z))};fo
 const MU={is:-1,i:0,s:null,g:null,jeda:0,m:0,t:0};
 function lagu(){const t=AC.currentTime,mau=sv.mus&&st.mm&&st.vb>0;if(MU.is!=IS||!mau&&(MU.s||MU.m)){if(MU.s){const s=MU.s;s.onended=null;MU.g.gain.setTargetAtTime(0,t,.5);s.stop(t+2.5);MU.s=null}MU.t++;MU.m=0;if(MU.is!=IS)MU.i=0;MU.is=mau?IS:-1;MU.jeda=t+(MU.t>1?1.6:.2)}
  if(!mau||MU.s||MU.m||t<MU.jeda)return;const k=++MU.t,n=`lagu${IS}${'ab'[MU.i%2]}.mp3`;MU.m=1;SFL[n]=0;ambilS(n,b=>{SFL[n]=0;if(k!=MU.t)return;MU.m=0;const s=AC.createBufferSource(),g=MU.g=AC.createGain();s.buffer=b;s.connect(g).connect(MG);s.start();MU.s=s;MU.n=n;s.onended=()=>{MU.s=null;s.buffer=null;MU.i++;MU.jeda=AC.currentTime+7}})}
-function musicTick(){if(!AC||AC.state!='running')return;ambilS('sfx2.wav',b=>{SFX=b});if(sakti())ambilS('kristal.wav',b=>{SFK=b});alam();lagu()}
+function musicTick(){if(!AC||AC.state!='running')return;ambilS('sfx2.flac',b=>{SFX=b});if(sakti())ambilS('kristal.flac',b=>{SFK=b});alam();lagu()}
 
 // suara khas Joran Rahasia: numpang di atas suara biasa, berkasnya cuma dimuat kalau jorannya dipakai
 const SPK=__KRISTAL__,SKB={},KRT={i:0};let SFK=null;

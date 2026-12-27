@@ -24,7 +24,7 @@ gl_FragColor=vec4(c,1.);}`});
 // panorama dimuat pas dibutuhin, gantinya nyatu pelan-pelan, yang lama dibuang dari memori
 const AW={k:'',nk:'',m:0,rt:.13};
 const awanPas=()=>{const w=wxK();return w=='hujan'||w=='badai'?w:w=='aurora'?'malam':AWK[IS]};
-function awanMuat(k,cb){const im=new Image();im.onload=()=>{const go=()=>{const x=new T3.Texture(im);x.wrapS=T3.RepeatWrapping;x.minFilter=x.magFilter=T3.LinearFilter;x.generateMipmaps=false;x.premultiplyAlpha=false;x.needsUpdate=true;cb(x)};im.decode?im.decode().then(go,go):go()};im.onerror=()=>{AW.m=0};im.src=AWD[k]}
+function awanMuat(k,cb){const im=new Image();im.onload=()=>{const go=()=>{const x=new T3.Texture(im);x.wrapS=T3.RepeatWrapping;x.minFilter=x.magFilter=T3.LinearFilter;x.generateMipmaps=false;x.premultiplyAlpha=false;x.needsUpdate=true;cb(x)};im.decode?im.decode().then(go,go):go()};im.onerror=()=>setTimeout(()=>{AW.m=0},4e3);im.src=AWD[k]}
 function awanStep(dt){const k=awanPas(),U=skyU,w=wxK();
  if(k!=AW.nk&&!AW.m&&U.px.value==0){AW.m=1;awanMuat(k,x=>{AW.m=0;if(!U.P0.value){U.P0.value=U.P1.value=x;U.ada.value=1;AW.k=AW.nk=k;return}U.P1.value=x;AW.nk=k;U.px.value=.0001})}
  if(U.px.value>0){U.px.value=min(1,U.px.value+dt/2.6);if(U.px.value>=1){const o=U.P0.value;U.P0.value=U.P1.value;U.px.value=0;AW.k=AW.nk;if(o!=U.P0.value)o.dispose()}}

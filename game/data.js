@@ -29,7 +29,7 @@ const EVI=4,DY={n:'Pemburu Putri Duyung',m:9,d:1.45,x:'Kotak di tengah laut, tep
  F('Naga Istana Laut',3,'dragon','#a8386f','#ffe9c9','#4fd8cf',500,1300,'horn','glow'),F('Putri Duyung',4,'duyung','#e58f4e','#ffd9a0','#2f8fae',120,300)]},ZN=[...ISL,DY];
 // k = nomor model. 50 yang pertama nempel di game, sisanya (LAUT) ada di berkas ikan/ dan nyusul
 {let k=0;for(const q of ZN)for(const f of q.fish)f.k=k++;LAUT.forEach((L,p)=>L.forEach(([n,r,sh,lo,hi])=>ISL[p].fish.push({n,r,sh,lo,hi,c:[],x:[],k:k++})))}
-const LAUTOK=[0,0,0,0],siapF=f=>f.k<50||!!LAUTOK[f.i],ALL=ZN.flatMap((q,i)=>q.fish.map(f=>Object.assign(f,{i,id:f.n})));
+const LAUTOK=[0,0,0,0,0],siapF=f=>f.k<50||!!LAUTOK[f.i],siapG=f=>siapF(f)&&!!MD.g['f'+f.k],ALL=ZN.flatMap((q,i)=>q.fish.map(f=>Object.assign(f,{i,id:f.n})));
 // perintah admin yang lagi jalan. Kalau global dan server dua-duanya nyala, yang dipakai yang paling gede
 const AD={all:{},id:'',own:false,real:false,rl:{},n:0},adS=()=>['server-'+AD.n,'global'],admA=(k,t=Date.now())=>{let b=null;for(const sc of adS()){const a=AD.all[sc]&&AD.all[sc][k];if(a&&t<a.u&&(!b||a.x>b.x))b={...a,sc}}return b},admX=k=>{const a=admA(k);return a?a.x:1},admD=t=>{for(const sc of adS()){const a=AD.all[sc]&&AD.all[sc].d;if(a&&(a.m=='off'||t<a.u))return a}return null};
 const ADB={c:null,ok:0,busy:0,q:[],b:{},j:0};

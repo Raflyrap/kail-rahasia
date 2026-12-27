@@ -19,7 +19,7 @@ const dirOf=f=>[S(f),K(f)];
 const nearW=(d=3.2)=>onPier(P.x,P.z)||shore(P.x,P.z)<d;
 function spot(){if(P.sail)return dySpot();if(!nearW())return null;for(let i=0;i<25;i++)for(const s of i?[1,-1]:[1]){const f=P.f+s*i*.26,[dx,dz]=dirOf(f);for(const l of[8.5,7,10,11.5]){const x=P.x+dx*l,z=P.z+dz*l,mx=P.x+dx*l*.6,mz=P.z+dz*l*.6;if(shore(x,z)<-3&&shore(mx,mz)<.6&&!onPier(x,z)&&hyp(x-BT.x,z-BT.z)>bLen(kb())+1.3)return{f,l,x,z}}}return null}
 function setS(s){FS.s=s;FS.t=0;FS.gp=0;ui()}
-const ikonSiap=()=>setTimeout(()=>{if(FS.s!='wait'||tab)return;const f=ZN[P.sail?EVI:sv.isl].fish.find(f=>f.r<4&&siapF(f)&&!IC[icK(f,0)]);if(f)iconsM([[f,0]])},250);
+const ikonSiap=()=>setTimeout(()=>{if(FS.s!='wait'||tab)return;const f=ZN[P.sail?EVI:sv.isl].fish.find(f=>f.r<4&&siapG(f)&&!IC[icK(f,0)]);if(f)iconsM([[f,0]])},250);
 // pemain baru belum punya apa-apa: pancingan dan kail harus dibeli dulu
 const punyaAlat=()=>sv.rods.length>0&&sv.hooks.length>0;
 function cast(){if(FS.s!='idle'||mode!='play'||P.sail&&!dyF()||FM)return;if(!punyaAlat()){setAuto(false);return toast('Beli pancingan dan kail dulu di Shop')}if(!P.sail&&sv.isl&&!lvB(MINL.pulau))return pulang();P.go=0;if(P.sail&&(BT.v>1.4||joy&&hyp(joy.dx,joy.dy)>.15))return;P.ap=0;if(bagN()>=CAP){setAuto(false);return toast('Tas penuh, jual ikan dulu di toko',2.6)}const q=spot();if(!q){setAuto(false);return toast(P.sail?'Geser perahunya ke tengah kotak':'Jalan dulu ke pinggir air')}P.f=q.f;FS.L=q.l;FS.dx=S(q.f);FS.dz=K(q.f);target.set(q.x,0,q.z);FS.thrown=0;FS.plop=0;const b=baitOf();FS.bm=b?2:1;FS.bu=b;if(b){if(--sv.bait[b.id]<=0){delete sv.bait[b.id];sv.bt='';toast(b.n+' habis, ini yang terakhir')}}setS('cast');saktiMulai();sv.n++}

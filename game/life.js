@@ -1,6 +1,6 @@
 // ===== ukuran ikan ikut berat, wajah, pegangan tangan =====
 // panjang ikan (satuan game, tinggi karakter 3): 1 kg = 0,8  100 kg = 3,1  1 ton = 7,2  10 ton = 16,5  100 ton = 38
-const FB={},fBox=f=>FB[f.id]||fB1(f),fB1=f=>{const q=((()=>{const g=gF(f);if(!g.boundingBox)g.computeBoundingBox();const z=g.boundingBox.getSize(V3());return{x:z.x,y:z.y,z:z.z,m:max(z.x,z.y,z.z),c:g.boundingBox.getCenter(V3())}})());if(siapF(f))FB[f.id]=q;return q},fLen=w=>cl(7.2*(max(.01,w)/1000)**.36,.8,42),fScale=(f,w)=>fLen(w)/fBox(f).m,BIGF=2.3;
+const FB={},fBox=f=>FB[f.id]||fB1(f),fB1=f=>{const q=((()=>{const g=gF(f);if(!g.boundingBox)g.computeBoundingBox();const z=g.boundingBox.getSize(V3());return{x:z.x,y:z.y,z:z.z,m:max(z.x,z.y,z.z),c:g.boundingBox.getCenter(V3())}})());if(siapG(f))FB[f.id]=q;return q},fLen=w=>cl(7.2*(max(.01,w)/1000)**.36,.8,42),fScale=(f,w)=>fLen(w)/fBox(f).m,BIGF=2.3;
 // ukuran ikan yang lagi ditarik: panjang, tinggi, tebal
 const sizeQ=()=>{const q=FS.q,s=fScale(q.f,q.w),b=fBox(q.f);FS.fl=fLen(q.w);FS.fh=b.y*s;FS.fz=b.z*s;FS.cb=b.c.y*s;return s},topY=()=>(FS.fl>BIGF?2.86:3.3)+headY()+FS.fh*.5-FS.cb;
 // arah tangan supaya jari melingkari gagang: sumbu z tangan = arah joran

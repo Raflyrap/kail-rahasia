@@ -4,4 +4,4 @@ Ombak, hujan, burung, jangkrik, angin, arus: rekaman Freesound CC0 (SecureSubset
 Gulungan pancing: rekaman ratchet Ben Burnes. Langkah, koin, kain, steel drum: Kenney. Cipratan: 40 CC0 water sfx.
 Cipratan, gulungan, dan senar diracik ulang berlapis dari rekaman di atas, ditambah gelembung dan tetesan buatan sendiri.
 Deburan ombak satuan: dipotong dari rekaman ombak CC0 yang sama, hantaman rendahnya buatan sendiri.
-suara/kristal.wav: dibuat sendiri dari hitungan (suara-kristal.py), bebas dipakai
+suara/kristal.flac: dibuat sendiri dari hitungan (suara-kristal.py), bebas dipakai

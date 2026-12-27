@@ -1,14 +1,14 @@
-// ikan laut tambahan: modelnya di berkas terpisah, satu paket per pulau, dimuat di latar belakang. Pulau yang lagi didatangi duluan
-const LTM={q:[0,0,0,0],n:[0,0,0,0]};
+// ikan laut: modelnya di berkas terpisah, dimuat di latar belakang. Paket 4 = ikan dasar (nomor 0-49), sisanya satu paket per pulau, yang lagi didatangi duluan
+const LTM={q:[0,0,0,0,0],n:[0,0,0,0,0]},LTF=['ikan/laut0.txt','ikan/laut1.txt','ikan/laut2.txt','ikan/laut3.txt','ikan/dasar.txt'],ltI=i=>i==4?ALL.filter(f=>f.k<50):ISL[i].fish.filter(f=>f.k>49);
 async function lautMuat(i){
  if(LAUTOK[i]||LTM.q[i])return;LTM.q[i]=1;
- try{const b=window.LAUTB?window.LAUTB[i]:await fetch('ikan/laut'+i+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}),[H,D]=await bongkar(b.trim());await isiMesh(H,D,{...H.o},1);
-  for(const f of ISL[i].fish)if(f.k>49&&!MD.g['f'+f.k])throw 0;
-  LAUTOK[i]=1;for(const f of ISL[i].fish)if(f.k>49){delete FB[f.id];for(const o of[IC,MGG])for(const k in o)if(k.startsWith(f.id))delete o[k]}
+ try{const[H,D]=await bongkar(window.LAUTB?window.LAUTB[i].trim():LTF[i]);await isiMesh(H,D,{...H.o},1);
+  for(const f of ltI(i))if(!MD.g['f'+f.k])throw 0;
+  LAUTOK[i]=1;for(const f of ltI(i)){delete FB[f.id];for(const o of[IC,MGG])for(const k in o)if(k.startsWith(f.id))delete o[k]}
   if(tab=='alb'||tab=='bag'||tab=='sell'||tab=='gif'||tab=='prf'){const s=$('#pb').scrollTop;draw();$('#pb').scrollTop=s}
  }catch(e){LTM.q[i]=0;const n=++LTM.n[i];setTimeout(()=>lautMuat(i).then(lautLain),min(60,5*n)*1e3)}}
-const lautLain=async()=>{const a=sv.isl;for(const i of[a,...[0,1,2,3].filter(i=>i!=a)])if(!LAUTOK[i]&&!LTM.n[i]){await lautMuat(i);await new Promise(r=>setTimeout(r,900))}};
-setTimeout(lautLain,window.LAUTB?0:1200);
+const lautLain=async()=>{const a=sv.isl;for(const i of[4,a,...[0,1,2,3].filter(i=>i!=a)])if(!LAUTOK[i]&&!LTM.n[i]){await lautMuat(i);if(i<4)await new Promise(r=>setTimeout(r,900))}};
+setTimeout(lautLain,0);
 // gambar ikan dicicil biar album nggak nyangkut
 let cicN=0;function cicil(L){const n=++cicN;L=L.filter(f=>!IC[f.id]);(function f(){if(n!=cicN||tab!='alb')return;const q=L.splice(0,4);if(!q.length)return;icons(q);for(const f of q){const e=document.querySelector(`[data-ic="${f.k}"]`);if(e){e.src=IC[f.id];e.style.opacity=1}}setTimeout(f,16)})()}
 // batang koleksi: satu ruas per kelangkaan

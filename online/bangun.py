@@ -32,8 +32,15 @@ v=ganti(v,"'Akses kamu belum bisa kirim suara. Minta akses Contributor ke pemili
 v=ganti(v,"Mic belum diizinin. Kalau di aplikasi Claude, coba buka lewat browser","Mic belum diizinin. Nyalain izin mic buat situs ini di browser")
 src['voice.js']=v
 src['admin.js']=ganti(src['admin.js'],"Kalau nggak nyambung juga, buka gamenya dari claude.ai.","Kalau nggak nyambung juga, cek internet kamu.")
+# berkas berat ditaruh terpisah, namanya pakai sidik isinya: selama isinya sama, HP nggak ngunduh ulang walau game-nya update
+shutil.rmtree(os.path.join(P,'aset'),ignore_errors=True);os.makedirs(os.path.join(P,'aset'))
+def aset(n,x,b):
+    f=f'aset/{n}-{hashlib.sha1(b).hexdigest()[:10]}.{x}';open(os.path.join(P,f),'wb').write(b);return f
+b64d=lambda f:base64.b64decode(rd(f))
+LD,MB,AT=aset('irit','bin',b64d('lod.b64')),aset('model','bin',b64d('models.b64')),aset('kulit','webp',rd('atlas.webp','rb'))
+src['laut.js']=re.sub(r"'(ikan/(\w+)\.txt)'",lambda m:"'"+aset('ikan-'+m[2],'bin',b64d(m[1]))+"'",src['laut.js']);assert src['laut.js'].count("'aset/ikan-")==5
 g='\n'.join(src[f] for f in L)+'\n'+open(os.path.join(A,'awan.js')).read()+'\n'+open(os.path.join(A,'baru.js')).read()
-g=g.replace('/*BUSANA*/',rd('busana.js')+rd('asesoris.js')).replace('__DEBUR__',rd('debur.json')).replace('__AWAN__',json.dumps({k:'data:image/webp;base64,'+base64.b64encode(rd('langit/'+k+'.webp','rb')).decode() for k in['cerah','kabut','senja','malam','hujan','badai']})).replace('__KRISTAL__',rd('kristal.json')).replace('__SPRITE__',rd('sprite.json'))
+g=g.replace('/*BUSANA*/',rd('busana.js')+rd('asesoris.js')).replace('__DEBUR__',rd('debur.json')).replace('__AWAN__',json.dumps({k:aset('langit-'+k,'webp',rd('langit/'+k+'.webp','rb')) for k in['cerah','kabut','senja','malam','hujan','badai']})).replace('__KRISTAL__',rd('kristal.json')).replace('__SPRITE__',rd('sprite.json'))
 p=rd('page.html')
 p=ganti(p,'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="three.min.js"></script><script src="firebase.js"></script><script src="firebase-config.js"></script>/*UJI*/')
 p=re.sub(r'<meta name="claude:search"[^>]*>','',p)
@@ -41,7 +48,8 @@ p=ganti(p,'<small>Tombol Google masih mode uji, belum nyambung ke akun beneran.<
 p=ganti(p,'<div id="title">','<div id="awd" hidden role="alertdialog" aria-modal="true"></div><div id="title">')
 p=p.replace('</style>',"""#awd{position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:#0b1626b0}#awd[hidden]{display:none}#awd>div{width:min(460px,86%);max-height:88%;overflow:auto;padding:18px 20px;background:#f3e6c4;color:#26385c;border:3px solid #26385c;border-radius:6px;box-shadow:0 0 0 4px #f3e6c4,0 12px 40px #0008}#awd b{display:block;font-size:21px;line-height:1.2}#awd p{margin:8px 0 16px;font-size:16px;line-height:1.4;color:#26385c}#awd nav{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#awd button{min-height:46px;padding:0 16px;font:inherit;font-weight:700;color:#26385c;background:#fff8e6;border:2px solid #26385c;border-radius:5px}#awd .yl{background:#26385c;color:#fff8e6}#awd .rd2{background:#bf3a2b;color:#fff8e6}#awt:empty{display:none}#title button:disabled{opacity:.55}
 </style>""",1)
-p=p.replace('/*FONT*/',base64.b64encode(rd('font.woff2','rb')).decode()).replace('/*MODELS*/',rd('renang.js')+rd('muka.js')+rd('models.js')).replace('/*LOD*/',rd('lod.b64')).replace('/*B64*/',rd('models.b64')).replace('/*ATLAS*/','data:image/webp;base64,'+base64.b64encode(rd('atlas.webp','rb')).decode()).replace('/*GAME*/',g)
+p=p.replace('/*FONT*/',base64.b64encode(rd('font.woff2','rb')).decode()).replace('/*MODELS*/',rd('renang.js')+rd('muka.js')+rd('models.js')).replace('/*LOD*/',LD).replace('/*B64*/',MB).replace('/*UKUR*/',str(len(b64d('models.b64')))).replace('/*ATLAS*/',AT).replace('/*GAME*/',g)
+p=ganti(p,'<style>',f'<link rel="preload" as="fetch" crossorigin href="{LD}"><link rel="preload" as="fetch" crossorigin href="{MB}"><link rel="preload" as="image" href="{AT}"><style>')
 w=lambda f,t:open(os.path.join(P,f),'w').write(t)
 # nomor versi = sidik isi halaman, dipakai baru.js buat tahu ada pembaruan
 V=hashlib.sha1(p.encode()).hexdigest()[:12];p=ganti(p,'/*UJI*/','/*UJI*/<script>window.VERSI="'+V+'"</script>');w('versi.json',json.dumps({'v':V}))
@@ -51,5 +59,6 @@ open(os.path.join(U,'uji.html'),'w').write(p.replace('/*UJI*/','<script>window.F
 shutil.copy(os.path.join(A,'firebase-config.js'),P)
 for f in['firebase.js','three.min.js']:shutil.copy(os.path.join(A,'pustaka',f),P)
 for f in['manifest.webmanifest','ikon-192.png','ikon-512.png']:shutil.copy(os.path.join(A,'pasang',f),P)
-for d in['suara','gambar','ikan']:shutil.copytree(os.path.join(G,d),os.path.join(P,d),dirs_exist_ok=True)
+shutil.rmtree(os.path.join(P,'ikan'),ignore_errors=True)
+for d in['suara','gambar']:shutil.rmtree(os.path.join(P,d),ignore_errors=True);shutil.copytree(os.path.join(G,d),os.path.join(P,d),dirs_exist_ok=True)
 print('index',len(p)//1024,'KB')
