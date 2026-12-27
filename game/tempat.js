@@ -1,7 +1,7 @@
 // ===== mulai dari tempat terakhir, sama tanda sinyal =====
 // sv.ps = titik darat terakhir: i pulau, x z posisi, f hadap. Lagi di laut nggak dicatat, jadi baliknya ke titik darat sebelum naik perahu
 function posCatat(){if(mode!='play'||P.sail||P.np||FM||PLG||sv.isl!=IS||tuJalan())return;const r=v=>Math.round(v*100)/100;sv.ps={i:IS,x:r(P.x),z:r(P.z),f:r(P.f)}}
-const bisaDiri=(x,z)=>(shore(x,z)>.3||onPier(x,z))&&!obs.some(o=>hitO(o,x,z));
+const bisaDiri=(x,z)=>(shore(x,z)>.3||jlPier(x,z))&&!obs.some(o=>hitO(o,x,z));
 // pemain baru, pulau beda, atau titiknya sekarang ketutup benda: mulai di dermaga
 function posBalik(){const q=sv.ps;if(!q||q.i!==IS||sv.isl!=IS||![q.x,q.z,q.f].every(Number.isFinite)||tuJalan()||!bisaDiri(q.x,q.z))return false;P.x=q.x;P.z=q.z;P.f=P.rf=camY=q.f;oy=0;camGoal(1);return true}
 // sinyal: bolak-balik ke server mabar tiap 8 detik. Versi tanpa server cuma nanya ke browser
