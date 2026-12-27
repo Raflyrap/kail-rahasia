@@ -49,6 +49,11 @@ const KRN=(()=>{const RG=new Set();let geser=0;let D=null,U='',nyala=false;const
   saranSemua:(f,g)=>B().onValue(R('saran'),s=>{const v=s.val()||{},o={};for(const u in v){o[u]={};for(const k in v[u])o[u][k]={v:buka(v[u][k].j),t:v[u][k].t}}f(o)},()=>g()),
   async saranKirim(i,v){try{await batas(B().set(R('saran/'+U+'/'+i),{j:JSON.stringify(v),t:B().rtStamp()}))}catch(e){throw sal(e)}},
   async saranHapus(u,i){try{await batas(B().remove(R('saran/'+u+'/'+i)))}catch(e){throw sal(e)}},
+  // laporan pemain: lapor/{akun pelapor}/{0-4}
+  laporAku:f=>B().onValue(R('lapor/'+U),s=>f(s.val()),()=>{}),
+  laporSemua:(f,g)=>B().onValue(R('lapor'),s=>{const v=s.val()||{},o={};for(const u in v){o[u]={};for(const k in v[u])o[u][k]={v:buka(v[u][k].j),t:v[u][k].t}}f(o)},()=>g()),
+  async laporKirim(i,v){try{await batas(B().set(R('lapor/'+U+'/'+i),{j:JSON.stringify(v),t:B().rtStamp()}))}catch(e){throw sal(e)}},
+  async laporHapus(u,i){try{await batas(B().remove(R('lapor/'+u+'/'+i)))}catch(e){throw sal(e)}},
   // ban: blokir/{akun} = {j, s: sampai kapan, t}
   blokirAku:(u,f)=>B().onValue(R('blokir/'+(u||U)),s=>{const v=s.val();f(v&&{...buka(v.j),s:v.s})},()=>{}),
   blokirSemua:(f,g)=>B().onValue(R('blokir'),s=>{const v=s.val()||{},o={};for(const u in v)o[u]={...buka(v[u].j),s:v[u].s};f(o)},()=>g()),
@@ -62,5 +67,5 @@ const KRN=(()=>{const RG=new Set();let geser=0;let D=null,U='',nyala=false;const
   // lama bolak-balik ke server. null = belum nyambung pertama kali
   async ping(){if(!D)return null;const t=performance.now();await Promise.race([B().rtGet(R('pemilik')),new Promise((_,n)=>setTimeout(()=>n(Error('lama')),6e3))]);return Math.max(1,Math.round(performance.now()-t))},
   async use(n){if(!['user','db','room'].includes(n))return null;await siap;return n=='user'?orangku:n=='db'?db:ruang('lobby')},
-  async hapus(){if(!D)return;for(const k of['chat/','prof/','papan/','surat/u/','saran/'])await batas(B().remove(R(k+U)))},// keluar dari semua ruang selagi akunnya masih sah, kalau nggak karakternya nyangkut di server
+  async hapus(){if(!D)return;for(const k of['chat/','prof/','papan/','surat/u/','saran/','lapor/'])await batas(B().remove(R(k+U)))},// keluar dari semua ruang selagi akunnya masih sah, kalau nggak karakternya nyangkut di server
   async tutup(){await Promise.race([Promise.all([...RG].map(r=>r.leave())),new Promise(r=>setTimeout(r,4000))])},putus(){if(D)B().goOffline(D)}}})();

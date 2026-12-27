@@ -38,7 +38,7 @@ async function awKirim1(){if(!AWN.m.k)return true;if(!AWN.siap||!AWN.u||AWN.beku
 setInterval(()=>{if(AWN.siap&&AWN.m.k&&!AWN.kj&&mode=='play'&&Date.now()>AWN.due&&navigator.onLine)awKirim()},5e3);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode=='play'){AWN.due=0;awKirim()}});addEventListener('online',()=>{AWN.due=0;if(!AWN.siap&&AWN.au)awMulai()});
 // ---- username: satu nama satu pemilik
-const namaCek=n=>n.length<2?'Username minimal 2 huruf':!NAMAR.test(n)||kunciN(n).length<2?'Pakai huruf, angka, spasi, titik, atau garis':NAMAX.test(kunciN(n))?'Nama itu nggak boleh dipakai':'';
+const namaCek=n=>n.length<2?'Username minimal 2 huruf':!NAMAR.test(n)||kunciN(n).length<2?'Pakai huruf, angka, spasi, titik, atau garis':NAMAX.test(kunciN(n))||kasar(n)?'Nama itu nggak boleh dipakai':'';
 async function awNama(n){const x=namaCek(n);if(x)return x;if(!AWN.u||!AWN.siap)return'Butuh internet buat ganti username';if(n==AWN.nama)return'';const u=AWN.u.uid,k=kunciN(n),k0=AWN.nama&&kunciN(AWN.nama);
  try{if(k!=k0){const s=await batas(FBK.getDoc(awD('nama',k)));if(s.exists()&&s.data().u!=u)return'Username itu udah dipakai orang'}const b=FBK.writeBatch(AWN.db);if(k!=k0){b.set(awD('nama',k),{u});if(k0)b.delete(awD('nama',k0))}b.set(awD('profil',u),{n,k,t:FBK.serverTimestamp()});await batas(b.commit());AWN.nama=n;return''}catch(e){return e.code=='permission-denied'?'Username itu udah dipakai orang':awSalah(e)}}
 async function awProfil(){const s=await batas(FBK.getDoc(awD('profil',AWN.u.uid)));AWN.nama=s.exists()?s.data().n:'';if(AWN.nama){if(sv.nick!=AWN.nama){sv.nick=AWN.nama;save()}return}if(sv.nick){const x=await awNama(sv.nick);if(x){AWN.nm=x;AWN.nl=sv.nick;sv.nick='';save()}}}

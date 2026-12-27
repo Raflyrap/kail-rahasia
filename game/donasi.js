@@ -2,10 +2,7 @@
 // admin/donasi = {u: link, m: minimal muncul, on}. kunci/donasi = kunci rahasia, cuma pemilik yang bisa baca
 const DN={u:'',m:5000,on:0,L:[],ada:null,db:null,k:null,f:null,w:0,y:0,T:null},DNX=160,DNB=3e5,rupi=n=>'Rp'+rp(n);
 const dnLink=u=>{try{const x=new URL(String(u).trim());return x.protocol=='https:'&&/^(www\.)?(saweria\.co|sociabuzz\.com)$/.test(x.hostname)&&!x.username&&!x.port&&x.pathname.length>1?x.origin+x.pathname:''}catch(e){return''}};
-// pesan donate kebaca semua orang: kata kasar disensor, link dibuang
-const DNS=['anjing','anjg','anjir','anjrit','bangsat','bgst','babi','kontol','kntl','memek','mmk','ngentot','entot','ngewe','jembut','pepek','peler','goblok','goblog','tolol','bajingan','keparat','brengsek','pelacur','lonte','perek','jancok','jancuk','asu','tai','setan','iblis','fuck','fucking','shit','bitch','nigger','nigga','pussy','dick','porn','bokep','colmek','coli'],dnHr={a:'[a4@]',i:'[i1!]',e:'[e3]',o:'[o0]',s:'[s5$]',g:'[g9]',t:'[t7]'},
-DNR=new RegExp('(?<![a-z0-9])(?:'+DNS.map(w=>[...w].map(c=>(dnHr[c]||c)+'+').join('[\\s._*-]*')).join('|')+')(?![a-z0-9])','gi'),
-sensor=x=>x.replace(/(?:https?:\/\/|www\.)\S+|[a-z0-9-]+\.(?:com|net|org|id|co|io|me|xyz|link|site|online|app|gg|ly)(?:\/\S*)?(?![a-z0-9])/gi,'[link]').replace(DNR,m=>'*'.repeat(min(6,m.length)));
+// pesan donate kebaca semua orang: disensor lewat sensor() di jaga.js
 // pemilik selalu lihat hatinya: redup kalau belum nyala, dan pencetnya langsung ke setelan
 function dnTombol(){const e=$('#donb');e.hidden=!DN.on&&!AD.own;e.classList.toggle('mati',!DN.on);e.setAttribute('aria-label',DN.on?'Donate':'Donate, belum nyala')}
 function dnAtur(v){v=v&&typeof v=='object'?v:{};DN.u=dnLink(v.u);DN.m=typeof v.m=='number'&&v.m>=0&&v.m<1e9?v.m:5000;DN.on=!!v.on&&!!DN.u;dnTombol();if(tab=='don')DN.on?draw():open('')}

@@ -16,14 +16,14 @@ o=src['online.js']
 o=ganti(o,"'Google (mode uji)'","'Google'")
 o=re.sub(r"function login\(k\)\{if\(lgB\)return;audio\(\);.*?setTimeout\(go,900\)\}",lambda _:"function login(k){return awMasuk(k)}",o,count=1,flags=re.S);assert 'awMasuk' in o
 o=ganti(o,"if(P.sail)return toast('Sandar dulu di dermaga');unhold(1);micOff()","if(P.sail){toast('Sandar dulu di dermaga');return false}unhold(1);micOff()")
-o=ganti(o,"const n=clean($('#nm').value,NMAX);if(n.length<2){$('#nme').textContent='Username minimal 2 huruf';return}sv.nick=n;save();$('#nm').blur();MK=0;titleUi();start()};","awKirimNama()};")
+o=ganti(o,"const n=clean($('#nm').value,NMAX);if(n.length<2){$('#nme').textContent='Username minimal 2 huruf';return}if(kasar(n)){$('#nme').textContent='Username itu nggak boleh dipakai';return}sv.nick=n;save();$('#nm').blur();MK=0;titleUi();start()};","awKirimNama()};")
 src['online.js']=o
 s=src['setelan.js']
 s=ganti(s,"sv.acc=='google'?'Belum tersambung ke Google beneran, nunggu game rilis':'Progres tersimpan di browser ini'","awJam()+(sv.acc=='google'?'':'. Kaitkan Google biar nggak ilang kalau ganti HP')")
 s=ganti(s,"+row('auto','Balikin semua setelan'","+row('user','Aturan main dan privasi','Data apa yang disimpan dan apa yang nggak boleh','<span class=\"tauw\"><a class=\"tau\" href=\"aturan.html\" target=\"_blank\" rel=\"noopener\">Aturan</a><a class=\"tau\" href=\"privasi.html\" target=\"_blank\" rel=\"noopener\">Privasi</a></span>')+row('auto','Balikin semua setelan'")
 s=ganti(s,"'Paling panjang 15 karakter, kelihatan sama pemain lain'","'2 sampai 15 karakter, nggak boleh kembar'")
 s=ganti(s,"""'<button data-ac="out" class="rd2">Keluar</button>');""","""'<button data-ac="out" class="rd2">Keluar</button>')+row('user','Hapus akun','Progres dan username dihapus selamanya','<button data-ac="hapus" class="rd2">Hapus</button>');""")
-s=ganti(s,"if(n.length<2){e.value=sv.nick;return toast('Username minimal 2 huruf')}sv.nick=e.value=n;save();pubL();pubS();toast('Username diganti jadi '+n)","e.disabled=true;awNama(n).then(x=>{e.disabled=false;if(x){e.value=sv.nick;return toast(x,3)}sv.nick=e.value=n;save();pubL();pubS();toast('Username diganti jadi '+n)})")
+s=ganti(s,"if(n.length<2){e.value=sv.nick;return toast('Username minimal 2 huruf')}if(kasar(n)){e.value=sv.nick;return toast('Username itu nggak boleh dipakai')}sv.nick=e.value=n;save();pubL();pubS();toast('Username diganti jadi '+n)","e.disabled=true;awNama(n).then(x=>{e.disabled=false;if(x){e.value=sv.nick;return toast(x,3)}sv.nick=e.value=n;save();pubL();pubS();toast('Username diganti jadi '+n)})")
 src['setelan.js']=s
 c=src['chat.js']
 c=ganti(c,"const C=window.claude;","const C=window.claude||KRN;")

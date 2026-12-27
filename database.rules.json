@@ -35,6 +35,19 @@
         }
       }
     },
+    // laporan pemain: aturannya sama kayak saran. Yang baca cuma pelapornya dan pemilik
+    "lapor": {
+      ".read": "auth != null && root.child('pemilik').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && !newData.exists() && (auth.uid === $uid || root.child('pemilik').val() === auth.uid)",
+        "$i": {
+          ".write": "auth != null && $i.matches(/^[0-4]$/) && (newData.exists() ? auth.uid === $uid && !data.exists() && (!root.child('blokir').child(auth.uid).exists() || root.child('blokir').child(auth.uid).child('s').val() < now) : auth.uid === $uid || root.child('pemilik').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 2500 && newData.child('t').val() === now",
+          "j": {}, "t": {}, "$x": { ".validate": false }
+        }
+      }
+    },
     // donate: penerima webhook (tanpa login) nulis "donasi" bareng kuncinya di "donasiK". Kuncinya dibikin pemilik, nggak ada pemain yang bisa baca
     "kunci": {
       "donasi": {
