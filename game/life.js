@@ -15,12 +15,12 @@ function offHand(rig,rd,yaw,k,crank,w){if(w<=.01)return;rd.updateMatrixWorld(tru
 // dua tangan megang ikan di depan dada
 function twoHands(rig,yaw,c,half){const x=K(yaw),z=-S(yaw);for(const[s,g]of[['R',1],['L',-1]]){_g.set(c.x+x*half*g-S(yaw)*.1,c.y,c.z+z*half*g-K(yaw)*.1);_o.set(x*g*.8-S(yaw)*.3,-1,z*g*.8-K(yaw)*.3);reach(rig,s,_g,_o,1)}}
 // kedip, alis, mulut: jalan di semua karakter termasuk penjaga toko
-Rig.prototype.face=function(dt){const q=this.fc||(this.fc={t:1+rand()*3,k:0,br:0,sq:0,mo:0,wi:0,mg:0,gt:1+rand()*2,gd:0,gk:0,ph:rand()*9,by:this.brow.position.y}),x=this.ex||{},e=min(1,dt*10);if((q.t-=dt)<0){q.t=rand()<.18?.24:1.8+rand()*3.6;q.k=1}q.k=max(0,q.k-dt*6.2);q.br=mix(q.br,x.br||0,e);q.sq=mix(q.sq,x.sq||0,e);const tk=this.tk||0;q.ph+=dt;
+Rig.prototype.face=function(dt){const q=this.fc||(this.fc={t:1+rand()*3,k:0,br:0,sq:0,mo:0,wi:0,mg:0,gt:1+rand()*2,gd:0,gk:0,ph:rand()*9,by:this.brow.position.y}),x=this.emx||this.ex||{},e=min(1,dt*10);if((q.t-=dt)<0){q.t=rand()<.18?.24:1.8+rand()*3.6;q.k=1}q.k=max(0,q.k-dt*6.2);q.br=mix(q.br,x.br||0,e);q.sq=mix(q.sq,x.sq||0,e);const tk=this.tk||0;q.ph+=dt;
  // mulut nggak pernah diem: sesekali mingkem, senyum, kecap-kecap, atau mangap kecil
  if((q.gd-=dt)<0){q.gk=0;if((q.gt-=dt)<0){const r=rand();q.gk=r<.42?1:r<.68?2:r<.88?3:4;q.g0=q.gd=[0,.7+rand()*1.8,1.2+rand(),1.1,.75][q.gk];q.gt=1.1+rand()*3.2}}
  const g=q.gd>0?q.gk:0,u=g?1-q.gd/q.g0:0,b=S(u*PI),ex=x.mo||0,m1=g==1?1:g==3?.55+.45*K(u*PI*6):0,t1=g==3?max(0,S(u*PI*6))*.16*b:g==4?.34*b:0;
  q.mo=mix(q.mo,max(ex*.75,tk,t1),min(1,dt*18));q.mg=mix(q.mg,ex||tk>.05?1-min(1,max(ex,tk)*1.4):m1,min(1,dt*9));q.wi=mix(q.wi,max(x.wi||0,g==2?.75:0)-(g==1?.22:0),min(1,dt*7));
- const c=max(S(q.k*PI)**.7,q.sq*.8);this.eyes.scale.y=1-.9*c;this.lash.scale.set(1+q.wi*.13+.012*S(q.ph*1.3)-q.mo*.10,.02+cl(q.mo*1.15,0,1),.02+q.mg);this.mouth.scale.y=1+q.wi*.62+.05*S(q.ph*.9);this.brow.position.y=q.by+q.br*.013+(g==2?.003*b:0)-.004*c};
+ const c=max(S(q.k*PI)**.7,q.sq*.8,q.me=mix(q.me||0,x.me||0,min(1,dt*7)));this.eyes.scale.y=1-.9*c;this.lash.scale.set(1+q.wi*.13+.012*S(q.ph*1.3)-q.mo*.10,.02+cl(q.mo*1.15,0,1),.02+q.mg);this.mouth.scale.y=1+q.wi*.62+.05*S(q.ph*.9);this.brow.position.y=q.by+q.br*.013+(g==2?.003*b:0)-.004*c};
 const rigStep=Rig.prototype.step;Rig.prototype.step=function(dt,ph){rigStep.call(this,dt,ph);this.face(dt)};
 // tangan kanan ditarik ke tengah badan biar tangan kiri nyampe ke gagang / engkol
 const _t=V3(),_tp=V3();function center(rig,yaw,w){if(w<=.01)return;rig.haR.getWorldPosition(_t);_t.x-=(K(yaw)*.33-S(yaw)*.1)*w;_t.z-=(-S(yaw)*.33-K(yaw)*.1)*w;_tp.set(K(yaw)*.9-S(yaw)*.3,-1,-S(yaw)*.9-K(yaw)*.3);reach(rig,'R',_t,_tp,min(1,w*4))}
