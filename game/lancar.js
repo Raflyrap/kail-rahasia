@@ -7,7 +7,7 @@ function mutuStep(raw){if(raw>1||CKF.on){MTU.n=MTU.s=0;return}MTU.n++;MTU.s+=raw
  const lv=+low+MTU.r;if(f<28&&lv<3){MTU.g=0;MTU.b+=f<15?2:1;if(MTU.b>=4){MTU.b=0;MTU.w=0;if(MTU.naik)MTU.naik=2;if(lv>1)MTU.r=low=1;low=lv<1?1:2;resize();mtSimpan()}}
  else{MTU.b=max(0,MTU.b-1);const m=coarse?1:0;if(f>50&&lv>m&&MTU.naik<2){if(++MTU.g>=20){MTU.g=0;MTU.w=0;MTU.naik=1;if(MTU.r)MTU.r=0;else low=lv-1;resize();mtSimpan()}}else MTU.g=0}}
 // badan sendiri ikut versi irit kalau grafisnya rendah, sama kayak pemain lain
-{const m=HR.m;m.onBeforeRender=()=>{const g=m.geometry;if(g.lod&&low>1)g.setDrawRange(g.lod[0],g.lod[1])};m.onAfterRender=()=>{const g=m.geometry;if(g.lod)g.setDrawRange(0,g.lod[0])}}
+{const m=HR.m;m.onBeforeRender=()=>{const g=m.geometry;if(g.lod&&(low>1||low&&hyp(cam.position.x-P.x,cam.position.z-P.z)>4))g.setDrawRange(g.lod[0],g.lod[1])};m.onAfterRender=()=>{const g=m.geometry;if(g.lod)g.setDrawRange(0,g.lod[0])}}
 // ===== Tes FPS: bagian gambar dimatiin satu-satu, jadi ketahuan mana yang bikin berat di HP itu =====
 const gpuN=()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return clean(String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)),70)}catch(e){return'?'}},
  hpN=()=>(Math.round(MTU.f)+' FPS, grafis '+st.q+' '+low+MTU.r+', layar '+innerWidth+'x'+innerHeight+'x'+Math.round(devicePixelRatio*10)/10+', '+gpuN()+', '+(window.VERSI||'')+' '+navigator.userAgent).slice(0,330);

@@ -430,6 +430,7 @@ var MUAT={k:'kail-muat',baca(){try{return+localStorage.getItem(this.k)||0}catch(
 // baru dianggap mulai membangun dunia setelah unduhannya selesai, jadi nutup game pas lagi ngunduh nggak dikira macet
 MUAT.maju=n=>{const e=document.getElementById('bkp'),p=Math.min(100,Math.round(n*100));if(e){e.hidden=p>=100;e.textContent='Mengunduh '+p+'%'}};
 var LDP=(s,b)=>{const l=document.getElementById('load'),k=document.getElementById('ldb');l.hidden=false;if(b){document.getElementById('app').classList.remove('opn');document.getElementById('buka').hidden=true}document.getElementById('ldt').textContent=s;k.hidden=!b;k.onclick=()=>location.reload()};
+MUAT.siapin=n=>{const e=document.getElementById('bkp');if(e){e.hidden=n>=1;e.textContent='Menyiapkan gambar '+Math.round(n*100)+'%'}};
 if(AMAN)LDP('Memuat pulau, mode ringan');
 MUAT.siap=()=>{MUAT.tulis(1);MUAT.maju(1)};
 // ditutup baik-baik itu bukan macet, jadi bukaan berikutnya tetap normal
@@ -440,5 +441,5 @@ if(!window.THREE){MUAT.tulis(0);LDP('Mesin 3D gagal diunduh. Cek internet, lalu 
 loadLod("/*LOD*/").catch(()=>{LOD={}}).then(()=>loadModels("/*B64*/","/*ATLAS*/",+"/*UKUR*/"||0)).then(()=>{
 /*GAMEB*/
 /*GAME*/
-/*TEST*/BKA.mulai()}).catch(FAIL)}
+/*TEST*/return siapGambar().catch(()=>{}).then(()=>{mulaiGambar();BKA.mulai()})}).catch(FAIL)}
 </script></body></html>
