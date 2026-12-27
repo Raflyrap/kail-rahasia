@@ -44,6 +44,13 @@ const KRN=(()=>{const RG=new Set();let geser=0;let D=null,U='',nyala=false;const
   // donate: kunci rahasia cuma kebuka buat pemilik
   async donKunci(v){try{if(v===undefined)return(await B().rtGet(R('kunci/donasi'))).val();await batas(B().set(R('kunci/donasi'),v))}catch(e){throw sal(e)}},
   async donHapus(id){try{await batas(B().remove(R('donasi/'+id)))}catch(e){throw sal(e)}},
+  // ban: blokir/{akun} = {j, s: sampai kapan, t}
+  blokirAku:(u,f)=>B().onValue(R('blokir/'+(u||U)),s=>{const v=s.val();f(v&&{...buka(v.j),s:v.s})},()=>{}),
+  blokirSemua:(f,g)=>B().onValue(R('blokir'),s=>{const v=s.val()||{},o={};for(const u in v)o[u]={...buka(v[u].j),s:v[u].s};f(o)},()=>g()),
+  async blokirSet(u,b){try{await batas(b?B().set(R('blokir/'+u),{j:JSON.stringify(b.v),s:b.s,t:B().rtStamp()}):B().remove(R('blokir/'+u)))}catch(e){throw sal(e)}},
+  // keluarin dari semua server dan bersihin chat-nya. Ban selamanya: papan peringkatnya ikut dibuang
+  async usir(u,abis){await B().remove(R('chat/'+u)).catch(()=>{});if(abis)await B().remove(R('papan/'+u)).catch(()=>{});await Promise.all(['lobby',...[1,2,3,4,5,6,7,8,9].map(n=>'server-'+n)].map(async r=>{const v=(await B().rtGet(R('ruang/'+r))).val()||{};for(const k in v)if(v[k]&&v[k].u==u)await B().remove(R('ruang/'+r+'/'+k)).catch(()=>{})}))},
+  keluar:()=>Promise.all([...RG].map(r=>r.leave())).catch(()=>{}),gantiAkun:()=>awBanKeluar(),
   doc:k=>({set:async v=>{try{await B().set(R(k),{j:JSON.stringify(v),t:B().rtStamp()})}catch(e){throw sal(e)}}})};
  const orangku={id:async()=>U,isOwner:async()=>{const s=await B().rtGet(R('pemilik'));return s.val()===U}};
  return{boost:(n,f)=>B().onValue(R('boost/server-'+n),s=>f(s.val(),geser),()=>{}),async boostBeli(n,k,v){try{await batas(B().set(R('boost/server-'+n+'/'+k),{...v,u:Math.round(v.u+geser)}))}catch(e){throw e&&e.code=='lama'?e:sal(e)}},
