@@ -41,6 +41,9 @@ const KRN=(()=>{const RG=new Set();let geser=0;let D=null,U='',nyala=false;const
   surat:f=>{for(const[k,j]of[['g','surat/global'],['u','surat/u/'+U]])B().onValue(R(j),s=>{const L=[];s.forEach(x=>{L.push({id:x.key,v:buka(x.val()&&x.val().j)})});f(k,L)},()=>{})},
   async suratKirim(u,id,v){try{await batas(B().set(R(u?'surat/u/'+u+'/'+id:'surat/global/'+id),{j:JSON.stringify(v),t:B().rtStamp()}))}catch(e){throw sal(e)}},
   async suratHapus(u,id){try{await batas(B().remove(R(u?'surat/u/'+u+'/'+id:'surat/global/'+id)))}catch(e){throw sal(e)}},
+  // donate: kunci rahasia cuma kebuka buat pemilik
+  async donKunci(v){try{if(v===undefined)return(await B().rtGet(R('kunci/donasi'))).val();await batas(B().set(R('kunci/donasi'),v))}catch(e){throw sal(e)}},
+  async donHapus(id){try{await batas(B().remove(R('donasi/'+id)))}catch(e){throw sal(e)}},
   doc:k=>({set:async v=>{try{await B().set(R(k),{j:JSON.stringify(v),t:B().rtStamp()})}catch(e){throw sal(e)}}})};
  const orangku={id:async()=>U,isOwner:async()=>{const s=await B().rtGet(R('pemilik'));return s.val()===U}};
  return{boost:(n,f)=>B().onValue(R('boost/server-'+n),s=>f(s.val(),geser),()=>{}),async boostBeli(n,k,v){try{await batas(B().set(R('boost/server-'+n+'/'+k),{...v,u:Math.round(v.u+geser)}))}catch(e){throw e&&e.code=='lama'?e:sal(e)}},

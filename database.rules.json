@@ -7,9 +7,29 @@
     "admin": {
       ".read": "auth != null",
       "$k": {
-        ".write": "auth != null && root.child('pemilik').val() === auth.uid && $k.matches(/^(owner|peran|global|server-[1-9])$/)",
+        ".write": "auth != null && root.child('pemilik').val() === auth.uid && $k.matches(/^(owner|peran|donasi|global|server-[1-9])$/)",
         ".validate": "newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 60000",
         "j": {}, "t": { ".validate": "newData.isNumber()" }, "$x": { ".validate": false }
+      }
+    },
+    // donate: penerima webhook (tanpa login) nulis "donasi" bareng kuncinya di "donasiK". Kuncinya dibikin pemilik, nggak ada pemain yang bisa baca
+    "kunci": {
+      "donasi": {
+        ".read": "auth != null && root.child('pemilik').val() === auth.uid",
+        ".write": "auth != null && root.child('pemilik').val() === auth.uid",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{32}$/)"
+      }
+    },
+    "donasiK": {
+      "$id": { ".write": "!data.exists() && newData.isString() && newData.val() === root.child('kunci/donasi').val()" }
+    },
+    "donasi": {
+      ".read": "auth != null",
+      ".indexOn": "t",
+      "$id": {
+        ".write": "newData.exists() ? !data.exists() && !root.child('donasiK').child($id).exists() && newData.parent().parent().child('donasiK').child($id).isString() && newData.parent().parent().child('donasiK').child($id).val() === root.child('kunci/donasi').val() : auth != null && root.child('pemilik').val() === auth.uid",
+        ".validate": "$id.matches(/^[a-z0-9]{6,40}$/) && newData.hasChildren(['j','t']) && newData.child('j').isString() && newData.child('j').val().length < 1500 && newData.child('t').val() === now",
+        "j": {}, "t": {}, "$x": { ".validate": false }
       }
     },
     // broadcast: kunci = "akun~pemain". Cuma pemilik, atau yang di daftar peran tercatat "admin"
