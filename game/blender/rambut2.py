@@ -33,10 +33,8 @@ class R2(Rb):
         n,m=G.shape[:2]
         a=np.gradient(G,axis=0);b=np.gradient(G,axis=1)
         if tutup:g=np.concatenate([G[:,-2:-1],G,G[:,1:2]],1);b=(g[:,2:]-g[:,:-2])/2
-        N=nm(np.cross(a,b));N*=np.where((N*luar).sum(-1,keepdims=True)<0,-1,1)
-        if tutup:# ujung lancip: arahnya ikut ruas sebelumnya
-            for i in range(1,n):
-                if np.linalg.norm(b[i]).max()<1e-4:N[i]=N[i-1]
+        N=np.cross(a,b);l=np.linalg.norm(N,axis=-1);N=np.where((l<np.median(l)*.02)[...,None],nm(np.broadcast_to(np.asarray(luar,float),N.shape)),nm(N))# ujung yang gepeng: ikut arah keluar
+        N*=np.where((N*luar).sum(-1,keepdims=True)<0,-1,1)
         F=np.array([[i*m+j,i*m+j+1,(i+1)*m+j+1,(i+1)*m+j] for i in range(n-1) for j in range(m-1)]);fn=np.cross(G.reshape(-1,3)[F[:,1]]-G.reshape(-1,3)[F[:,0]],G.reshape(-1,3)[F[:,3]]-G.reshape(-1,3)[F[:,0]])
         bl=(fn*N.reshape(-1,3)[F[:,0]]).sum(1).sum()<0
         if bl:F=F[:,::-1]
@@ -71,7 +69,7 @@ class R2(Rb):
         P,N,U,F,K,Y,Kk,Cw,Lr=zip(*s.G);of=np.cumsum([0]+[len(p) for p in P[:-1]]);F,Lr=(np.concatenate([f+o for f,o in zip(q,of)]) for q in(F,Lr));P,N,U,K,Y,Kk,Cw=map(np.concatenate,(P,N,U,K,Y,Kk,Cw));tt=Cw[:,0]>=0
         x,y,w,h=R_['helai'];xc,yc,wc,hc=R_['cepak'];uv=np.c_[x+U[:,0]*w,y+U[:,1]*h];uv[tt]=PUTIH;Pc,Nc,Uc,fc,cc=s.cap;uc=np.c_[xc+Uc[:,0]*wc,yc+(1-Uc[:,1])*hc];nc=len(Pc)
         f=np.r_[fc,np.r_[F[:,[0,1,2]],F[:,[0,2,3]]]+nc];P=np.r_[Pc,P];N=np.r_[Nc,N];uv=np.r_[uc,uv];Y=np.r_[np.zeros(nc),Y];Kk=np.r_[np.zeros(nc),Kk];tt=np.r_[np.zeros(nc,bool),tt];C=np.r_[np.full((nc,3),cc*.8),np.where(Cw>=0,Cw*K[:,None],K[:,None]*.92)]
-        assert all(np.isfinite(q).all() for q in(P,N,uv,C,Y))
+        assert all(np.isfinite(q).all() for q in(P,N,uv,C,Y)) and np.linalg.norm(N,axis=1).min()>.5
         ar=np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1);f=f[ar>1e-9];lr=np.r_[fc,np.r_[Lr[:,[0,1,2]],Lr[:,[0,2,3]]]+nc]
         a=(1-ss(s.kn-.16,s.kn+.02,P[:,1]))*(1-Kk);W=np.zeros((len(P),len(ID)));W[:,ID['head']]=1-a*.8;W[:,ID['chest']]=a*.8
         kk=np.argsort(-W,axis=1,kind='stable')[:,:4];ww=np.take_along_axis(W,kk,1);uq,fi=np.unique(f.ravel(),return_index=True);od=uq[np.argsort(fi)];rm=np.zeros(len(P),int);rm[od]=np.arange(len(od));hd=np.zeros(len(P),bool);hd[od]=1;lr=lr[hd[lr].all(1)];LODB[nama]=rm[lr].ravel();f=rm[f];P,N,C,kk,ww,uv,Y,tt=(q[od] for q in(P,N,C,kk,ww,uv,Y,tt))
