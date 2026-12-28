@@ -1,5 +1,5 @@
 // ===== karakter bongkar pasang: katalog dan penggabungan bagian jadi satu mesh =====
-const RBN={m:['Mohawk','Messy','Mullet','Undercut','Gimbal'],f:['Panjang Terurai','Bergelombang','Bob','Ponytail','Twin Tail']},KRAR=[0,1,2,3,4],WHG=[0,900,9000,60000,350000],LIMN={n:'Limited',c:'#ff9a3d'};
+const RBN={m:['Mohawk','Messy','Mullet','Undercut','Gimbal'],f:['Panjang Terurai','Bergelombang','Bob','Ponytail','Twin Tail','Kuncir Ombak','Kepang Pita']},KRAR=[0,1,2,3,4],WHG=[0,900,9000,60000,350000],LIMN={n:'Limited',c:'#ff9a3d'};
 // k: kunci di tampilan, t: judul, m: awalan model, L: isi. x = bisa dilepas
 const KSL=[
 {k:'sk',g:0,t:'Kulit',n:['Gading','Langsat','Madu','Sawo Matang','Kopi'],c:['#fbd9ca','#f0c3a8','#dda581','#b97c58','#7c523b']},
@@ -25,7 +25,7 @@ const LKW={wr:KRB,wm:KMT,wa:KRB,wp:KPP,...Object.fromEntries('bj cl rk sp tp ts 
 KSL.forEach(q=>{KS[q.k]=q;q.p=q.r?(q.n.length>5?[...WHG,1500000]:WHG).map((g,i)=>Math.round(g*({bj:1.4,ts:1.2,tp:1.2}[q.k]||(q.g==2?.7:1))/50)*50):null});
 // tampilan awal cowo dan cewe. -1 = nggak dipakai, wr = warna rambut, wm = warna mata. Cewe: rk >= 0 berarti pakai rok
 const LK0={m:{sk:0,rb:1,wr:0,mt:0,wm:0,al:0,ml:0,wj:0,bj:0,cl:0,rk:-1,sp:0,tp:0,ts:0,tg:-1,kc:-1,lh:-1,wa:0,bl:0,wbj:0,wcl:0,wrk:0,wsp:0,wtp:0,wts:0,wtg:0,wkc:0,wlh:0,pp:0,wp:0},f:{sk:0,rb:1,wr:0,mt:0,wm:0,al:0,ml:0,wj:0,bj:0,cl:0,rk:0,sp:0,tp:0,ts:0,tg:-1,kc:-1,lh:-1,wa:0,bl:0,wbj:0,wcl:0,wrk:0,wsp:0,wtp:0,wts:0,wtg:0,wkc:0,wlh:0,pp:0,wp:0}},LKK=Object.keys(LK0.m),
-lkFix=(o,c)=>{const r={...LK0[c]};if(o&&typeof o=='object')for(const k of LKK){const v=o[k],x=k=='rk'?c=='f':KS[k]&&KS[k].x;if(Number.isInteger(v)&&v<(k=='wp'?5:LKW[k]?0x1000005:KS[k].n.length)&&v>=(x?-1:0))r[k]=v<5&&k.length>2?0:v}if(c!='f')r.rk=-1;return r},
+lkFix=(o,c)=>{const r={...LK0[c]};if(o&&typeof o=='object')for(const k of LKK){const v=o[k],x=k=='rk'?c=='f':KS[k]&&KS[k].x;if(Number.isInteger(v)&&v<(k=='wp'?5:LKW[k]?0x1000005:k=='rb'?RBN[c].length:KS[k].n.length)&&v>=(x?-1:0))r[k]=v<5&&k.length>2?0:v}if(c!='f')r.rk=-1;return r},
 LKB=LKK.filter(k=>!LKW[k]&&k!='pp'),lkStr=(l,c)=>c+LKB.map(k=>l[k]<0?'x':l[k]).join('')+['wr','wm','wa'].map(k=>wrna(k,l[k]).slice(1)).join('')+'bj cl rk sp tp ts tg kc lh'.split(' ').map((k,i)=>l['w'+k]>4&&l[k]>=0&&l[k]<4?'abcdefghi'[i]+wrna('w'+k,l['w'+k]).slice(1):'').join('')+(l.pp||l.wp?'j'+l.pp+l.wp:''),lkPar=s=>{if(typeof s!='string')return null;const o={};if(/^[mf][0-9x]{16}[0-9a-f]{18}([a-i][0-9a-f]{6}){0,9}(j[0-9][0-4])?$/.test(s)){const j=s.indexOf('j');if(j>0){o.pp=+s[j+1];o.wp=+s[j+2];s=s.slice(0,j)}for(let i=35;i<s.length;i+=7)o['w'+'bj cl rk sp tp ts tg kc lh'.split(' ')['abcdefghi'.indexOf(s[i])]]=wrNo('#'+s.substr(i+1,6));LKB.forEach((k,i)=>o[k]=s[i+1]=='x'?-1:+s[i+1]);['wr','wm','wa'].forEach((k,i)=>o[k]=wrNo('#'+s.substr(17+i*6,6)));return lkFix(o,s[0])}if(!/^[mf][0-4x]{17}$/.test(s))return null;LKO.forEach((k,i)=>o[k]=s[i+1]=='x'?-1:+s[i+1]);return lkFix(o,s[0])};
 const hx3=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),HB={m:[2.36,1.98],f:[2.30,1.92]},lkTop=(l,c)=>HB[c][0]-HB[c][1]+.2+(c=='m'&&l.rb==0&&l.tp<0?.16:0)+(l.tp<0?0:[.13,.1,.1,.08,.14][l.tp]);
 // penjaga toko
@@ -39,16 +39,20 @@ function arahHelai(P,U,I,O,o){const n=P.length/3,A=new Float32Array(n*3);for(let
 const rakit=(L,l)=>tuntas(rakitG(L,l));
 function*rakitG(L,l){let IL;const A=L.map(q=>[G(q[0]),q[1],q[0]]);let n=0,f=0;for(const[g]of A){n+=g.attributes.position.count;f+=g.index.count}const P=new Float32Array(n*3),N=new Int8Array(n*3),C=new Uint8Array(n*3),X=new Uint8Array(n*2),J=new Uint8Array(n*4),W=new Uint8Array(n*4),U=new Uint16Array(n*2),I=n<65536?new Uint16Array(f):new Uint32Array(f);let o=0,u=0,hr0=null;const TG=new Int8Array(n*3),SX=[],KN=new Uint8Array(n*4),KT=new Uint8Array(n*4),PS=yield*pasangG(l,L[0][0].slice(-1));const c=L[0][0].slice(-1),sk=hx3(KS.sk.c[l.sk]).map(v=>v/255/.9),hr=hx3(wrna('wr',l.wr)).map(v=>v/255*1.25),ab=hx3(wrna('wa',l.wa)).map(v=>v/255),em=hx3(wrna('wm',l.wm)),hat=l.tp>=0&&!(c=='f'&&l.tp==0),mk=l.tp==3,K0=MD.a.k[c],ht=K0.eye[1]+([.12,.1,.12,.11,.12][l.tp]||0);
 for(const[g,t,nm]of A){yield;const a=g.attributes,m=a.position.count,q0=o*3;P.set(PS.P[nm]||a.position.array,q0);N.set(a.normal.array,q0);C.set(a.color.array,q0);X.set(a.fx.array,o*2);J.set(a.skinIndex.array,o*4);W.set(a.skinWeight.array,o*4);U.set(a.uv.array,o*2);
-if(BSP.test(nm)){yield;bsInfo(nm);yield;bsIsi(nm,l,C,o,KN,KT);yield}const T=t=='s'?sk:t=='h'?hr:t=='a'?ab:null;if(T)for(let i=0;i<m*3;i++)C[q0+i]=min(255,C[q0+i]*T[i%3]);
+if(BSP.test(nm)){yield;bsInfo(nm);yield;bsIsi(nm,l,C,o,KN,KT);yield}const T=t=='s'?sk:t=='h'?hr:t=='a'?ab:null;if(T)for(let i=0;i<m*3;i++)if(t!='h'||!X[o*2+(i/3|0)*2+1])C[q0+i]=min(255,C[q0+i]*T[i%3]);if(t=='h')for(let i=0;i<m;i++)X[(o+i)*2+1]=0;// fx.y di rambut = warnanya tetap (pita)
+
 // bentuk kepala. Kacamata ikut dipas-in
 if(nm=='kpl'+c){yield;const w=kepala(c,l.wj);yield;P.set(w.P,q0);N.set(w.N,q0);U.set(w.U,o*2)}else if(/^kc/.test(nm)){const q=WJL[l.wj]||WJL[0];for(let i=0;i<m;i++)P[q0+i*3]*=wjS(q,P[q0+i*3+1]-K0.eye[1])}
 // muka: fx.x penuh = kulit yang dicat mata dan mulut (muka.js). Warna iris dan pilihan bentuknya dititip di jatah kain
 if(nm=='kpl'+c)for(let i=0;i<m;i++)if(J[(o+i)*4]==3){const z=(o+i)*4;X[(o+i)*2]=255;X[(o+i)*2+1]=0;KT.set([em[0],em[1],em[2],l.mt+(c=='f'?5:0)],z);TG.set(ab.map(v=>v*127),(o+i)*3);KN.set([0,l.al+12*(l.pp||0),l.ml,l.bl+8*(l.wp||0)],z)}
+// bunga ditempel ke rambut yang lebih ramping
+if(nm=='tp0f'&&l.rb>4){const d=l.rb==5?[.012,-.006,-.009]:[.036,-.012,-.020];for(let i=0;i<m*3;i++)P[q0+i]+=d[i%3]}
 yield;
 // rambut dirapatkan ke kepala kalau pakai topi, biar nggak nembus
 if(t=='h'&&hat){const zc=.026,Hx=mk?.30:.274,Hz=mk?.322:.296,tp=K0.H+(mk?.05:.006);for(let i=0;i<m;i++){const q=q0+i*3;if(P[q+1]>ht-.12){X[(o+i)*2]*=.25;const yb=P[q+1]+(P[q+2]-zc)*-.09,k0=cl((yb-ht+.1)/.1),k=k0*k0*(3-2*k0),u=cl((yb-ht)/(tp-ht)),dm=sqrt(1-u*u*.8),e=hyp(P[q]/Hx,(P[q+2]-zc)/Hz)/dm;if(e>1){const w=mix(1,1/e,k);P[q]*=w;P[q+2]=zc+(P[q+2]-zc)*w}if(P[q+1]>tp-.005)P[q+1]=tp-.005}}}
 if(t!='s'&&SECN.test(nm)){for(let i=0;i<m;i++)TG[q0+i*3]=127;SX.push([u,g.index.array.length])}
-if(t=='h'&&/^rb/.test(nm))hr0=yield*rbRigG(P,X,J,W,o,o+m,hat?ht:0,yield*petaBadanG(A,PS.P)),hr0.lg=l.bj==2||l.bj==3?1.25:l.bj==4?1.15:1,KN.fill(0,o*4,(o+m)*4);if(t=='h'&&/^rb/.test(nm))for(let i=o;i<o+m;i++)KN[i*4+1]=255;
+if(t=='h'&&/^rb/.test(nm))hr0=yield*rbRigG(P,X,J,W,o,o+m,hat?ht:0,yield*petaBadanG(A,PS.P)),hr0.lg=l.bj==2||l.bj==3?1.25:l.bj==4?1.15:1,KN.fill(0,o*4,(o+m)*4);if(t=='h'&&/^rb/.test(nm))for(let i=o;i<o+m;i++){KN[i*4+1]=255;if(l.rb>4)KN[i*4+2]=255}// rambut lembaran: garis helainya lebih halus, warna terang tetap terang
+
 yield;if(t=='h'&&/^rb/.test(nm))arahHelai(a.position.array,a.uv.array,g.index.array,TG,o);
 const h=g.index.array;for(let i=0;i<h.length;i++)I[u+i]=h[i]+o;if(PS.K[nm])for(const i of PS.K[nm])I[u+i+1]=I[u+i+2]=I[u+i];if(t=='s'&&l.rk>=0&&PS.hem){const Y=a.position.array,A1=a.skinIndex.array,V=i=>Y[i*3+1]>PS.hem+.10&&Y[i*3+1]<1.12&&[0,10,11,13,14].includes(A1[i*4]);for(let i=0;i<h.length;i+=3)if(V(h[i])&&V(h[i+1])&&V(h[i+2]))I[u+i+1]=I[u+i+2]=I[u+i]}o+=m;u+=h.length}
 // segitiga versi irit ditaruh di belakang daftar yang lengkap. Yang aslinya disembunyiin di balik baju ikut dibuang

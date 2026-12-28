@@ -21,6 +21,16 @@ def urai(H,D):
         if k in H.get('mo',{}):s['m']=D[o['m']:o['m']+36*a];o['m']+=36*a
         M[k]=([a,f,sc,c,sk],s)
     return M
+def urai2(H,D):# kebalikannya rakit(): paket yang udah padat dibalikin ke bentuk mentah
+    o=dict(H['o']);M={}
+    for k,h in H['m'].items():
+        a,f,sc,c,sk=h[:5];rf,dl=(h[5],h[6]) if len(h)>5 else({},'');s={}
+        for t,l in[('p',6*a),('n',3*a),('c',3*a),('x',2*a),('i',6*f)]+([('j',4*a),('w',4*a)] if sk else [])+([('u',4*a)] if sk==2 else []):
+            if t in rf:s[t]=M[rf[t]][1][t];continue
+            b=D[o[t]:o[t]+l];o[t]+=l;s[t]=np.cumsum(np.frombuffer(b,np.uint8).reshape(3,a),1,dtype=np.uint8).tobytes() if t in dl else b
+        if k in H.get('mo',{}):s['m']=D[o['m']:o['m']+36*a];o['m']+=36*a
+        M[k]=([a,f,sc,c,sk],s)
+    return M
 def bulat(b,n,q):# posisi: beda antar titik, dibuletin ke kelipatan q
     lo=np.frombuffer(b[:3*n],np.uint8).astype(np.int64);hi=np.frombuffer(b[3*n:],np.uint8).astype(np.int64);v=(lo|hi<<8).reshape(3,n);v=(v>>1)^-(v&1)
     v=(np.cumsum(v,1)+32768)%65536-32768;v=np.round(v/q).astype(np.int64)*q;d=np.diff(v,axis=1,prepend=0);d=(d+32768)%65536-32768;e=((d<<1)^(d>>63))&65535

@@ -22,7 +22,9 @@ function*rbRigG(P,X,J,W,a,b,ht,F0){if(F0)rambutLuar(P,a,b,F0);yield;const n=b-a,
  for(let s=0;s<HS;s++){for(let k=0;k<4;k++){const o=s*4+k;if(pw[o]>2){for(let j=0;j<3;j++)pj[o*3+j]/=pw[o];pa[o]/=pw[o]}else{const t=s/HS*2*PI;for(let j=0;j<3;j++)pj[o*3+j]=k>1?2*pj[(o-1)*3+j]-pj[(o-2)*3+j]:k?pj[(o-1)*3+j]+[S(t)*.03,-.1,K(t)*.03][j]:[S(t)*.28,2.02,zc+K(t)*.28][j];pa[o]=k?pa[o-1]:0}}
   // ruas yang kependekan dipanjangin dikit biar arahnya jelas
   for(let k=1;k<4;k++){const o=(s*4+k)*3,l=hyp(hyp(pj[o]-pj[o-3],pj[o+1]-pj[o-2]),pj[o+2]-pj[o-1]);if(l<.035)pj[o+1]-=.04}}
- for(let v=0;v<n;v++){if(!(v&511))yield;const i=a+v,o=i*4,x=F[v]*3;if(x<.004){continue}const s0=floor(A[v])%HS,s1=(s0+1)%HS,u=A[v]-floor(A[v]),k=min(2,floor(x)),t=min(1,x-k),us=u*u*(3-2*u);let r=255;
+ // untai yang kosong nggak ikut narik tetangganya
+ const isi=s=>pw[s*4+1]>2;
+ for(let v=0;v<n;v++){if(!(v&511))yield;const i=a+v,o=i*4,x=F[v]*3;if(x<.004){continue}const s0=floor(A[v])%HS,s1=(s0+1)%HS,u=A[v]-floor(A[v]),k=min(2,floor(x)),t=min(1,x-k),e0=isi(s0),e1=isi(s1),us=e0==e1?u*u*(3-2*u):e0?0:1;let r=255;
   [[s0,k,(1-us)*(1-t)],[s0,k+1,(1-us)*t],[s1,k,us*(1-t)],[s1,k+1,us*t]].forEach(([s,l,w],j)=>{const z=j==3?r:min(r,Math.round(w*255));r-=z;J[o+j]=l?HB0+s*HK+l-1:3;W[o+j]=z});X[i*2]*=.7}
  // jarak tiap simpul dari peta di pose dasar: segitu juga yang dijaga pas gerak
  const mg=new Float32Array(HS*4);if(F0)for(let i=0;i<HS*4;i++){const o=i*3;mg[i]=min(.05,hyp(pj[o],pj[o+2]-BZC)-petaBaca(F0,pj[o],pj[o+1],pj[o+2]))}return{p:pj,a:pa,F:F0,mg}}
